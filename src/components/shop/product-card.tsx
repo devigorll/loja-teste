@@ -13,7 +13,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const soldOut = isSoldOut(product);
   const price = basePrice(product);
   const off = product.promo_price ? Math.round((1 - product.promo_price / product.price) * 100) : 0;
-  const sizes = [...new Set(product.product_variants.filter((v) => v.stock > 0).map((v) => v.size))];
+  const sizes = [...new Set(product.product_variants.filter((v) => v.stock > 0).map((v) => v.size).filter(Boolean))];
 
   return (
     <Link href={`/produto/${product.slug}`} className="group block">

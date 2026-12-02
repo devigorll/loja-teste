@@ -10,16 +10,30 @@ import { useShopUI } from "@/lib/store/ui";
 
 export function ProductPurchase({ product, image }: { product: Product; image: string | null }) {
   const variants = product.product_variants;
-  const sizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
-  const colors = useMemo(() => {
+  // Opções do produto (ex.: Cor, Tamanho, Modelo). Produto simples = nenhuma. Produtos antigos usam Cor e Tamanho.
+  const names = useMemo(() => {
+    const n = product.option_names ?? [];
+    if (n.length > 0) return n;
+    return variants.some((v) => v.color || v.size) ? ["Cor", "Tamanho"] : [];
+  }, [product.option_names, variants]);
+  const legacy = !(product.option_names ?? []).length;
+  const valuesOf = useMemo(
+    () => (v: (typeof variants)[number]) => names.map((n, i) => (legacy ? (i === 0 ? v.color : v.size) : v.options?.[n] ?? "")),
+    [names, legacy]
+  );
+  const optionValues = useMemo(
+    () => names.map((_, i) => [...new Set(variants.map((v) => valuesOf(v)[i]).filter(Boolean))]),
+    [names, variants, valuesOf]
+  );
+  const swatch = useMemo(() => {
+    const ci = names.findIndex((n) => /^(cor|cores|color)$/i.test(n));
     const map = new Map<string, string | null>();
-    variants.forEach((v) => map.set(v.color, v.color_hex));
-    return [...map];
-  }, [variants]);
+    if (ci >= 0) variants.forEach((v) => { const val = valuesOf(v)[ci]; if (val && !map.get(val)) map.set(val, v.color_hex); });
+    return { ci, map };
+  }, [names, variants, valuesOf]);
 
-  const firstAvail = variants.find((v) => v.stock > 0);
-  const [size, setSize] = useState(firstAvail?.size ?? sizes[0]);
-  const [color, setColor] = useState(firstAvail?.color ?? colors[0]?.[0]);
+  const firstAvail = variants.find((v) => v.stock > 0) ?? variants[0];
+  const [sel, setSel] = useState<string[]>(() => (firstAvail ? valuesOf(firstAvail) : []));
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [stuck, setStuck] = useState(false); // barra fixa de compra no celular
@@ -27,11 +41,28 @@ export function ProductPurchase({ product, image }: { product: Product; image: s
   const openCart = useShopUI((s) => s.openCart);
   const ctaRef = useRef<HTMLDivElement>(null);
 
-  const variant = variants.find((v) => v.size === size && v.color === color);
+  const matches = (v: (typeof variants)[number], values: string[]) => valuesOf(v).every((x, i) => x === values[i]);
+  const variant = names.length === 0 ? variants[0] : variants.find((v) => matches(v, sel));
   const stock = variant?.stock ?? 0;
   const soldOut = variants.every((v) => v.stock === 0);
   const unit = variant?.price_override ?? product.promo_price ?? product.price;
-  const available = (s: string, c: string) => (variants.find((v) => v.size === s && v.color === c)?.stock ?? 0) > 0;
+  const labelText = variant?.label || sel.filter(Boolean).join(" / ");
+
+  /** O valor está disponível se existe uma variação com ele (e com as outras escolhas atuais) em estoque. */
+  const available = (i: number, value: string) =>
+    variants.some((v) => v.stock > 0 && valuesOf(v)[i] === value && valuesOf(v).every((x, j) => j === i || x === sel[j]));
+  const reachable = (i: number, value: string) => variants.some((v) => v.stock > 0 && valuesOf(v)[i] === value);
+
+  function choose(i: number, value: string) {
+    setQty(1);
+    const next = sel.map((x, j) => (j === i ? value : x));
+    if (variants.some((v) => matches(v, next) && v.stock > 0)) { setSel(next); return; }
+    // combinação indisponível: aproxima da mais parecida que tenha estoque
+    const best = variants
+      .filter((v) => v.stock > 0 && valuesOf(v)[i] === value)
+      .sort((a, b) => valuesOf(b).filter((x, j) => x === next[j]).length - valuesOf(a).filter((x, j) => x === next[j]).length)[0];
+    setSel(best ? valuesOf(best) : next);
+  }
 
   useEffect(() => {
     const el = ctaRef.current;
@@ -43,7 +74,7 @@ export function ProductPurchase({ product, image }: { product: Product; image: s
 
   function handleAdd() {
     if (!variant || stock === 0) return;
-    add({ variantId: variant.id, slug: product.slug, name: product.name, size, color, price: unit, qty, max: stock, image });
+    add({ variantId: variant.id, slug: product.slug, name: product.name, label: labelText, price: unit, qty, max: stock, image });
     setAdded(true);
     openCart(); // mostra a sacola com o item recém-adicionado
     setTimeout(() => setAdded(false), 1600);
@@ -68,38 +99,31 @@ export function ProductPurchase({ product, image }: { product: Product; image: s
         {!variant?.price_override && product.promo_price && <span className="text-base font-normal text-muted line-through">{formatBRL(product.price)}</span>}
       </p>
 
-      <fieldset>
-        <legend className="mb-3 text-sm font-semibold">Cor <span className="font-normal text-muted">· {color}</span></legend>
-        <div className="flex flex-wrap gap-3">
-          {colors.map(([name, hex]) => {
-            const ok = sizes.some((s) => available(s, name));
-            return (
-              <button key={name} type="button" disabled={!ok} aria-label={`${name}${ok ? "" : " (esgotada)"}`} aria-pressed={color === name}
-                onClick={() => { setColor(name); setQty(1); if (!available(size, name)) setSize(sizes.find((s) => available(s, name)) ?? size); }}
-                style={{ backgroundColor: hex ?? "#cccccc" }}
-                className={`size-10 rounded-full border border-line transition active:scale-90 disabled:opacity-30 ${color === name ? "ring-2 ring-ink ring-offset-2 ring-offset-app" : "hover:scale-110"}`} />
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="mb-3 text-sm font-semibold">Tamanho</legend>
-        <div className="grid grid-cols-4 gap-2">
-          {sizes.map((s) => {
-            const ok = color ? available(s, color) : false;
-            return (
-              <button key={s} type="button" disabled={!ok} aria-pressed={size === s} onClick={() => { setSize(s); setQty(1); }}
-                className="sh-chip !rounded-lg !min-h-12">
-                {s}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+      {names.map((name, i) => {
+        const isColor = i === swatch.ci;
+        return (
+          <fieldset key={name}>
+            <legend className="mb-3 text-sm font-semibold">{name} <span className="font-normal text-muted">· {sel[i]}</span></legend>
+            <div className={isColor ? "flex flex-wrap gap-3" : "flex flex-wrap gap-2"}>
+              {optionValues[i].map((value) => {
+                const ok = reachable(i, value);
+                const soft = ok && !available(i, value); // existe, mas não com as outras escolhas atuais
+                return isColor ? (
+                  <button key={value} type="button" disabled={!ok} aria-label={`${value}${ok ? "" : " (esgotada)"}`} aria-pressed={sel[i] === value} title={value}
+                    onClick={() => choose(i, value)} style={{ backgroundColor: swatch.map.get(value) ?? "#cccccc" }}
+                    className={`size-10 rounded-full border border-line transition active:scale-90 disabled:opacity-30 ${sel[i] === value ? "ring-2 ring-ink ring-offset-2 ring-offset-app" : "hover:scale-110"} ${soft ? "opacity-60" : ""}`} />
+                ) : (
+                  <button key={value} type="button" disabled={!ok} aria-pressed={sel[i] === value} onClick={() => choose(i, value)}
+                    className={`sh-chip !rounded-lg !min-h-12 min-w-14 ${soft ? "opacity-60" : ""}`}>{value}</button>
+                );
+              })}
+            </div>
+          </fieldset>
+        );
+      })}
 
       <p className="text-sm text-muted" aria-live="polite">
-        {stock === 0 ? "Esta combinação está esgotada." : stock <= 3 ? `Restam apenas ${stock} unidades.` : `${stock} unidades disponíveis.`}
+        {!variant ? "Esta combinação não está disponível." : stock === 0 ? "Esta combinação está esgotada." : stock <= 3 ? `Restam apenas ${stock} unidades.` : `${stock} unidades disponíveis.`}
       </p>
 
       <div ref={ctaRef} className="flex items-center gap-3">
@@ -108,7 +132,7 @@ export function ProductPurchase({ product, image }: { product: Product; image: s
           <span className="w-8 text-center font-semibold" aria-live="polite">{qty}</span>
           <button type="button" aria-label="Aumentar quantidade" disabled={qty >= stock} onClick={() => setQty(qty + 1)} className="grid size-12 place-items-center transition active:scale-90 disabled:opacity-30"><Plus size={16} /></button>
         </div>
-        <button type="button" onClick={handleAdd} disabled={stock === 0} className="sh-btn sh-btn-primary !min-h-12 flex-1 overflow-hidden">{cta}</button>
+        <button type="button" onClick={handleAdd} disabled={!variant || stock === 0} className="sh-btn sh-btn-primary !min-h-12 flex-1 overflow-hidden">{cta}</button>
       </div>
 
       {/* Celular: barra de compra fixa quando o botão principal sai da tela */}
@@ -118,9 +142,9 @@ export function ProductPurchase({ product, image }: { product: Product; image: s
             className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-surface/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{product.name}</p>
-              <p className="text-sm text-muted">{formatBRL(unit)} · {size} · {color}</p>
+              <p className="text-sm text-muted">{formatBRL(unit)}{labelText ? ` · ${labelText}` : ""}</p>
             </div>
-            <button type="button" onClick={handleAdd} disabled={stock === 0} className="sh-btn sh-btn-primary ml-auto shrink-0">Adicionar</button>
+            <button type="button" onClick={handleAdd} disabled={!variant || stock === 0} className="sh-btn sh-btn-primary ml-auto shrink-0">Adicionar</button>
           </m.div>
         )}
       </AnimatePresence>

@@ -6,10 +6,12 @@ import { formatBRL } from "@/lib/format";
 import { fmtDateTime } from "@/lib/dates";
 import { ADJUST_KIND_LABEL, SALE_STATUS, adjustBadge } from "@/lib/admin/sales";
 import { SaleAdjustmentPanel } from "@/components/admin/sale-adjustment-panel";
+import { RestockSale } from "@/components/admin/restock-sale";
+import { variantText } from "@/lib/variant-label";
 
 export const dynamic = "force-dynamic";
 
-type Item = { id: string; product_name: string; size: string; color: string; unit_price: number; quantity: number; subtotal: number };
+type Item = { id: string; product_name: string; size: string; color: string; variant_label: string | null; unit_price: number; quantity: number; subtotal: number };
 type Detail = {
   id: string; order_id: string; sold_at: string; status: string; payment_method_name: string;
   total: number; subtotal: number; discount_type: string | null; discount_percent: number | null; discount_amount: number;
@@ -35,6 +37,14 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
   ]);
   const sale = data as unknown as Detail | null;
   if (!sale || !sale.orders) notFound();
+
+  // Venda totalmente estornada: já devolveram os itens ao estoque?
+  let restocked = 0;
+  if (sale.status === "refunded") {
+    const { count } = await supabase.from("stock_movements").select("id", { count: "exact", head: true })
+      .eq("type", "refund").eq("order_id", (sale as unknown as { order_id: string }).order_id);
+    restocked = count ?? 0;
+  }
 
   const o = sale.orders;
   const adjustments = (adjData ?? []) as Adj[];
@@ -78,6 +88,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
       </section>
 
       <SaleAdjustmentPanel saleId={sale.id} code={o.code} remaining={Number(sale.net_total)} />
+      {sale.status === "refunded" && <RestockSale saleId={sale.id} code={o.code} done={restocked > 0} />}
 
       {/* Lançamentos de estorno e desconto retroativo (o registro original da venda não muda) */}
       {adjustments.length > 0 && (
@@ -103,7 +114,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
           <li key={i.id} className="adm-card flex items-start justify-between gap-3 p-4">
             <div className="min-w-0">
               <p className="font-bold text-ink">{i.product_name}</p>
-              <p className="text-xs text-muted">Tam. {i.size} · {i.color}</p>
+              {variantText(i) && <p className="text-xs text-muted">{variantText(i)}</p>}
               <p className="mt-1 text-sm text-muted">{i.quantity} × {formatBRL(Number(i.unit_price))}</p>
             </div>
             <p className="shrink-0 font-black text-ink">{formatBRL(Number(i.subtotal))}</p>
@@ -118,7 +129,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
           <tbody>
             {items.map((i) => (
               <tr key={i.id}>
-                <td><p className="font-semibold text-ink">{i.product_name}</p><p className="text-xs text-muted">Tam. {i.size} · {i.color}</p></td>
+                <td><p className="font-semibold text-ink">{i.product_name}</p>{variantText(i) && <p className="text-xs text-muted">{variantText(i)}</p>}</td>
                 <td>{formatBRL(Number(i.unit_price))}</td>
                 <td>{i.quantity}</td>
                 <td className="text-right font-bold">{formatBRL(Number(i.subtotal))}</td>

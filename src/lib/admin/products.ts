@@ -4,7 +4,7 @@ export { BADGE_LABEL } from "@/lib/product-utils";
 export type Status = "active" | "unavailable" | "archived";
 
 export type AdminVariant = {
-  id: string; size: string; color: string; color_hex: string | null; sku: string | null;
+  id: string; options: Record<string, string> | null; label: string; size: string; color: string; color_hex: string | null; sku: string | null;
   price_override: number | null; stock: number; low_stock_threshold: number; is_active: boolean;
 };
 export type AdminImage = { id: string; url: string; alt: string | null; position: number };
@@ -12,14 +12,14 @@ export type AdminProduct = {
   id: string; name: string; slug: string; description: string | null;
   price: number; promo_price: number | null;
   is_active: boolean; is_archived: boolean; is_featured: boolean; badge_override: string | null;
-  created_at: string; category_id: string | null;
+  created_at: string; category_id: string | null; option_names: string[] | null;
   categories: { name: string } | null;
   product_images: AdminImage[];
   product_variants: AdminVariant[];
 };
 
 export const PRODUCT_SELECT =
-  "id,name,slug,description,price,promo_price,is_active,is_archived,is_featured,badge_override,created_at,category_id,categories(name),product_images(id,url,alt,position),product_variants(id,size,color,color_hex,sku,price_override,stock,low_stock_threshold,is_active)";
+  "id,name,slug,description,price,promo_price,is_active,is_archived,is_featured,badge_override,created_at,category_id,option_names,categories(name),product_images(id,url,alt,position),product_variants(id,options,label,size,color,color_hex,sku,price_override,stock,low_stock_threshold,is_active)";
 
 export const BUCKET = "media";
 export const MAX_IMAGES = 8;
@@ -66,15 +66,12 @@ export function parseMoney(s: string) {
   return t === "" ? NaN : Number(t);
 }
 
-// ---- Rascunho do formulário de produto (usado no servidor para montar o valor inicial e no navegador para editar)
-export type VariantDraft = {
-  key: string; id: string | null; size: string; color: string; color_hex: string; sku: string;
-  price_override: string; stock: string; low_stock_threshold: string; is_active: boolean;
-};
+/** Nome da variação para exibir: "Preto / P". Produto simples (sem opções) devolve "". */
+export const variantLabel = (v: Pick<AdminVariant, "label" | "size" | "color">) =>
+  v.label || [v.color, v.size].filter(Boolean).join(" / ");
+
+// ---- Rascunho das informações do produto (as variações ficam em lib/admin/variants.ts)
 export type ProductDraft = {
   name: string; description: string; category_id: string; price: string; promo_price: string;
-  is_featured: boolean; status: Status; badge_override: string; variants: VariantDraft[];
+  is_featured: boolean; status: Status; badge_override: string;
 };
-export const blankVariant = (size = "", color = ""): VariantDraft => ({
-  key: crypto.randomUUID(), id: null, size, color, color_hex: "", sku: "", price_override: "", stock: "0", low_stock_threshold: "3", is_active: true,
-});

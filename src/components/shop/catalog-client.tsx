@@ -22,16 +22,16 @@ type PanelProps = {
 function FilterPanel({ f, update, sizes, colors }: PanelProps) {
   return (
     <div className="space-y-8">
-      <fieldset>
+      {sizes.length > 0 && <fieldset>
         <legend className="sh-eyebrow mb-3 !text-ink">Tamanho</legend>
         <div className="flex flex-wrap gap-2">
           {sizes.map((s) => (
             <button key={s} type="button" aria-pressed={f.tamanho === s} onClick={() => update({ tamanho: f.tamanho === s ? "" : s })} className="sh-chip !min-h-10 !px-4">{s}</button>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
-      <fieldset>
+      {colors.length > 0 && <fieldset>
         <legend className="sh-eyebrow mb-3 !text-ink">Cor</legend>
         <div className="flex flex-wrap gap-3">
           {colors.map(([name, hex]) => (
@@ -41,7 +41,7 @@ function FilterPanel({ f, update, sizes, colors }: PanelProps) {
           ))}
         </div>
         {f.cor && <p className="mt-2 text-sm text-muted">{f.cor}</p>}
-      </fieldset>
+      </fieldset>}
 
       <fieldset>
         <legend className="sh-eyebrow mb-3 !text-ink">Preço (R$)</legend>
@@ -62,10 +62,10 @@ export function CatalogClient({ products, categories, initial }: { products: Pro
   const closeSheet = useCallback(() => setSheet(false), []);
   useOverlay(sheet, closeSheet);
 
-  const sizes = useMemo(() => [...new Set(products.flatMap((p) => p.product_variants.map((v) => v.size)))], [products]);
+  const sizes = useMemo(() => [...new Set(products.flatMap((p) => p.product_variants.map((v) => v.size)))].filter(Boolean), [products]);
   const colors = useMemo(() => {
     const map = new Map<string, string | null>();
-    products.forEach((p) => p.product_variants.forEach((v) => { if (!map.get(v.color)) map.set(v.color, v.color_hex); }));
+    products.forEach((p) => p.product_variants.forEach((v) => { if (v.color && !map.get(v.color)) map.set(v.color, v.color_hex); }));
     return [...map] as [string, string | null][];
   }, [products]);
 

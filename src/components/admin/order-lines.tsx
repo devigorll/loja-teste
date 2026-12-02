@@ -8,7 +8,7 @@ import type { CatalogVariant } from "@/lib/admin/catalog";
 export type { CatalogVariant };
 export type EditorLine = {
   key: string; item_id: string | null; variant_id: string | null;
-  name: string; size: string; color: string; quantity: number; price: string;
+  name: string; variant: string; quantity: number; price: string;
 };
 
 export const lineTotal = (price: string, qty: number) => (Math.round((Number(price.replace(",", ".")) || 0) * 100) * qty) / 100;
@@ -48,9 +48,8 @@ export function OrderLines({ lines, onChange, catalog, stock, readOnly = false, 
     if (ex) {
       onChange(lines.map((l) => (l === ex ? { ...l, quantity: Math.min(999, l.quantity + pickQty) } : l)));
     } else {
-      const [name, rest = ""] = v.label.split(" — ");
-      const [size = "", color = ""] = rest.split(" / ");
-      onChange([...lines, { key: crypto.randomUUID(), item_id: null, variant_id: v.id, name, size, color, quantity: pickQty, price: v.price.toFixed(2) }]);
+      const name = v.variant ? v.label.slice(0, v.label.length - v.variant.length - 3) : v.label;
+      onChange([...lines, { key: crypto.randomUUID(), item_id: null, variant_id: v.id, name, variant: v.variant, quantity: pickQty, price: v.price.toFixed(2) }]);
     }
     setPick(""); setPickQty(1);
   }
@@ -70,7 +69,7 @@ export function OrderLines({ lines, onChange, catalog, stock, readOnly = false, 
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-bold text-ink">{l.name}</p>
-                  <p className="text-xs text-muted">Tam. {l.size} · {l.color}</p>
+                  {l.variant && <p className="text-xs text-muted">{l.variant}</p>}
                   {!l.variant_id && !readOnly && <p className="mt-1 text-xs font-bold text-bad">Produto removido do catálogo. Remova este item para poder confirmar.</p>}
                   {!readOnly && st !== undefined && <p className={`mt-1 text-xs ${short ? "font-bold text-bad" : "text-muted"}`}>Estoque: {st}{short ? " (insuficiente)" : ""}</p>}
                 </div>

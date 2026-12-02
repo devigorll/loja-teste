@@ -6,6 +6,7 @@ import { normalizeWhatsApp } from "@/lib/whatsapp";
 import { fmtDateTime } from "@/lib/dates";
 import { loadCatalog, type CatalogVariant } from "@/lib/admin/catalog";
 import { OrderEditor, type EditorLine } from "@/components/admin/order-editor";
+import { variantText } from "@/lib/variant-label";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   cancelled: { label: "Cancelado", cls: "bg-bad/15 text-bad" },
 };
 
-type Item = { id: string; variant_id: string | null; product_name: string; size: string; color: string; unit_price: number; quantity: number };
+type Item = { id: string; variant_id: string | null; product_name: string; size: string; color: string; variant_label: string | null; unit_price: number; quantity: number };
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
@@ -28,7 +29,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const editable = order.status === "awaiting_confirmation" || order.status === "in_progress";
   const items = [...(order.order_items as Item[])].sort((a, b) => a.product_name.localeCompare(b.product_name));
   const initial: EditorLine[] = items.map((i) => ({
-    key: i.id, item_id: i.id, variant_id: i.variant_id, name: i.product_name, size: i.size, color: i.color,
+    key: i.id, item_id: i.id, variant_id: i.variant_id, name: i.product_name, variant: variantText(i),
     quantity: i.quantity, price: Number(i.unit_price).toFixed(2),
   }));
 

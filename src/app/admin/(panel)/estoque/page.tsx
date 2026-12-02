@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { ProductActions } from "@/components/admin/product-actions";
 import { BadgeRulesForm, type BadgeRules } from "@/components/admin/badge-rules-form";
 import { CollapsibleSection } from "@/components/admin/collapsible-section";
-import { BADGE_LABEL, PRODUCT_SELECT, STATUS_LABEL, statusOf, stockInfo, type AdminProduct } from "@/lib/admin/products";
+import { BADGE_LABEL, PRODUCT_SELECT, STATUS_LABEL, statusOf, stockInfo, variantLabel, type AdminProduct } from "@/lib/admin/products";
 
 export const dynamic = "force-dynamic";
 
@@ -153,7 +153,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                       <ul className="flex flex-wrap gap-1.5" aria-label="Estoque por variação">
                         {p.product_variants.slice(0, 8).map((v) => (
                           <li key={v.id} className={`rounded-lg border border-line px-2 py-0.5 text-xs ${v.is_active ? "text-ink" : "text-muted line-through"} ${v.stock === 0 ? "bg-surface-2 text-muted" : ""}`}>
-                            {v.size} · {v.color}: <strong>{v.stock}</strong>
+                            {variantLabel(v) || "Estoque"}: <strong>{v.stock}</strong>
                           </li>
                         ))}
                         {p.product_variants.length > 8 && <li className="px-1 text-xs text-muted">+{p.product_variants.length - 8}</li>}

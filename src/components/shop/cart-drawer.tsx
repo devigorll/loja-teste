@@ -9,6 +9,7 @@ import { useCart } from "@/lib/store/cart";
 import { useShopUI } from "@/lib/store/ui";
 import { formatBRL } from "@/lib/format";
 import { useOverlay } from "./use-overlay";
+import { variantText } from "@/lib/variant-label";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -58,7 +59,7 @@ export function CartDrawer() {
                           <Link href={`/produto/${i.slug}`} onClick={onClose} className="text-sm font-semibold leading-snug hover:underline">{i.name}</Link>
                           <p className="shrink-0 text-sm font-semibold">{formatBRL(i.price * i.qty)}</p>
                         </div>
-                        <p className="mt-0.5 text-xs text-muted">Tam. {i.size} · {i.color}</p>
+                        {variantText(i) && <p className="mt-0.5 text-xs text-muted">{variantText(i)}</p>}
                         <div className="mt-auto flex items-center justify-between pt-3">
                           <div className="flex items-center rounded-full border border-line">
                             <button type="button" aria-label="Diminuir quantidade" disabled={i.qty <= 1} onClick={() => setQty(i.variantId, i.qty - 1)} className="grid size-9 place-items-center transition active:scale-90 disabled:opacity-30"><Minus size={14} /></button>

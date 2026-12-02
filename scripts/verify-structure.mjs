@@ -44,6 +44,8 @@ const checks = [
   ["src/app/admin/(panel)/vendas/[id]/page.tsx", "SaleDetailPage", "deve ser o detalhe da venda"],
   ["src/components/shop/header.tsx", "CartDrawer", "deve ser o cabeçalho da loja (com a gaveta da sacola)"],
   ["src/components/shop/cart-drawer.tsx", "CartDrawer", "deve ser a gaveta da sacola"],
+  ["src/components/admin/variant-editor.tsx", "VariantEditor", "deve ser o editor de variações do estoque"],
+  ["src/lib/admin/variants.ts", "draftFromProduct", "deve ser o modelo de edição das variações"],
   ["src/components/brand/brand-mark.tsx", "BrandMark", "deve ser o símbolo da marca"],
   ["src/components/admin/cash-movements.tsx", "Movements", "deve conter as movimentações financeiras do dashboard"],
   ["src/app/admin/(panel)/seguranca/page.tsx", "SecurityPage", "deve ser a página de segurança"],

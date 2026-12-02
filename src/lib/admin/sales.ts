@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isISODate, monthStart, todayISO } from "@/lib/dates";
 
 export type SalesFilters = { de: string; ate: string; metodo: string; q: string; produto: string; ajuste: string };
-export type SaleItem = { name: string; size: string; color: string; qty: number };
+export type SaleItem = { name: string; size: string; color: string; label?: string | null; qty: number };
 export type SaleRow = {
   id: string; sold_at: string;
   subtotal: number;        // valor original do pedido

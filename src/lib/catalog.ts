@@ -6,12 +6,12 @@ import { basePrice, type BadgeKind } from "@/lib/product-utils";
 export { basePrice, totalStock, isSoldOut, mainImage } from "@/lib/product-utils";
 
 export type Variant = {
-  id: string; size: string; color: string; color_hex: string | null;
+  id: string; options?: Record<string, string> | null; label: string; size: string; color: string; color_hex: string | null;
   stock: number; price_override: number | null; is_active: boolean;
 };
 export type Product = {
   id: string; name: string; slug: string; description: string | null;
-  price: number; promo_price: number | null; is_featured: boolean; created_at: string;
+  price: number; promo_price: number | null; is_featured: boolean; created_at: string; option_names?: string[] | null;
   categories: { name: string; slug: string } | null;
   product_images: { url: string; alt: string | null; position: number }[];
   product_variants: Variant[];
@@ -29,7 +29,7 @@ export type Filters = {
 };
 
 const SELECT =
-  "id,name,slug,description,price,promo_price,is_featured,created_at,categories(name,slug),product_images(url,alt,position),product_variants(id,size,color,color_hex,stock,price_override,is_active)";
+  "id,name,slug,description,price,promo_price,is_featured,created_at,option_names,categories(name,slug),product_images(url,alt,position),product_variants(id,options,label,size,color,color_hex,stock,price_override,is_active)";
 
 /** Selos efetivos por produto (função do banco: respeita o selo manual e aplica as regras automáticas). */
 async function getBadgeMap(supabase: ReturnType<typeof createPublicClient>, storeId: string) {

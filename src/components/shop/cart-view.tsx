@@ -9,6 +9,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { useCart } from "@/lib/store/cart";
 import { formatBRL } from "@/lib/format";
 import { buildWhatsAppUrl, type OrderResult } from "@/lib/whatsapp";
+import { variantText } from "@/lib/variant-label";
 
 // Destino do "Continuar comprando": tela inicial da loja. Para mudar o destino no futuro, basta alterar aqui.
 const HOME_HREF = "/";
@@ -149,7 +150,7 @@ export function CartView({ whatsapp, storeId }: { whatsapp: string | null; store
                   <div className="flex justify-between gap-3">
                     <div className="min-w-0">
                       <Link href={`/produto/${i.slug}`} className="font-semibold leading-snug hover:underline">{i.name}</Link>
-                      <p className="text-sm text-muted">Tam. {i.size} · {i.color}</p>
+                      {variantText(i) && <p className="text-sm text-muted">{variantText(i)}</p>}
                     </div>
                     <p className="shrink-0 font-semibold">{formatBRL(i.price * i.qty)}</p>
                   </div>

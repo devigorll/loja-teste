@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export type CartItem = {
-  variantId: string; slug: string; name: string; size: string; color: string;
+  variantId: string; slug: string; name: string; label?: string; size?: string; color?: string; // size/color: itens salvos por versões antigas
   price: number; qty: number; max: number; image: string | null;
 };
 

@@ -1,4 +1,5 @@
 import { formatBRL } from "@/lib/format";
+import { variantText } from "@/lib/variant-label";
 
 export type OrderResult = {
   id: string;
@@ -6,7 +7,7 @@ export type OrderResult = {
   customer_name: string;
   notes: string | null;
   total: number;
-  items: { product_name: string; size: string; color: string; unit_price: number; quantity: number; subtotal: number }[];
+  items: { product_name: string; size: string; color: string; variant_label?: string | null; unit_price: number; quantity: number; subtotal: number }[];
 };
 
 /** Mantém só dígitos e garante o DDI 55. Retorna null se o número for curto demais. */
@@ -19,7 +20,7 @@ export function normalizeWhatsApp(raw: string | null | undefined): string | null
 export function buildOrderMessage(o: OrderResult): string {
   const lines = o.items.map(
     (i, n) =>
-      `${n + 1}. ${i.product_name}\n   Tam. ${i.size} | Cor ${i.color}\n   ${i.quantity} x ${formatBRL(i.unit_price)} = ${formatBRL(i.subtotal)}`
+      `${n + 1}. ${i.product_name}\n${variantText(i) ? `   ${variantText(i)}\n` : ""}   ${i.quantity} x ${formatBRL(i.unit_price)} = ${formatBRL(i.subtotal)}`
   );
   return [
     `*Novo pedido ${o.code}*`,

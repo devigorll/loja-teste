@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStaffStatus } from "@/lib/auth/require-staff";
 import { SALE_STATUS, adjustBadge, listSales, parseSalesFilters } from "@/lib/admin/sales";
 import { fmtDateTime } from "@/lib/dates";
+import { variantText } from "@/lib/variant-label";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
       s.code,
       fmtDateTime(s.sold_at),
       s.customer,
-      s.items.map((i) => `${i.name} (${i.size}/${i.color}) x${i.qty}`).join("; "),
+      s.items.map((i) => `${i.name}${variantText(i) ? ` (${variantText(i)})` : ""} x${i.qty}`).join("; "),
       s.items.reduce((n, i) => n + i.qty, 0),
       s.method,
       money(s.subtotal),
