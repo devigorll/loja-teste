@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addDays, isISODate, todayISO } from "@/lib/dates";
+import { addDays, dayEnd, dayStart, isISODate, todayISO } from "@/lib/dates";
 
 export type DashboardSummary = {
   revenue: number;          // faturamento líquido (entradas − estornos − descontos retroativos)
@@ -38,4 +38,19 @@ export type HistoryRow = { year: number; month: number; revenue: number; sales: 
 export async function getRevenueHistory(supabase: SupabaseClient) {
   const { data, error } = await supabase.rpc("revenue_history");
   return { data: ((data as HistoryRow[] | null) ?? []).map((r) => ({ ...r, revenue: Number(r.revenue) })), error: error?.message ?? null };
+}
+
+export type Movement = {
+  id: string; type: string; amount: number; description: string | null; created_at: string;
+  payment_methods: { name: string } | null; sale_adjustments: { kind: string } | null;
+};
+
+/** Lançamentos do livro-caixa (entradas, estornos e descontos retroativos) do período, do mais recente para o mais antigo. */
+export async function getMovements(supabase: SupabaseClient, from: string, to: string, limit = 100) {
+  const { data, error } = await supabase
+    .from("financial_transactions")
+    .select("id, type, amount, description, created_at, payment_methods(name), sale_adjustments(kind)")
+    .gte("created_at", dayStart(from)).lte("created_at", dayEnd(to))
+    .order("created_at", { ascending: false }).limit(limit);
+  return { data: (data ?? []) as unknown as Movement[], error: error?.message ?? null };
 }

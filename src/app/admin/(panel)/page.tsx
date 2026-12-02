@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Clock, Package, PackageMinus, PackageX, Receipt, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ import { RankedBars } from "@/components/admin/ranked-bars";
 import { PaymentsChart, RevenueChart, SalesOrdersChart } from "@/components/admin/dashboard-charts";
 import { RevenueHistory } from "@/components/admin/revenue-history";
 import { MetricValue } from "@/components/admin/metric-value";
+import { DailySummary, Movements } from "@/components/admin/cash-movements";
 
 export const dynamic = "force-dynamic";
 
@@ -134,7 +136,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       </section>
 
       {/* Resumo financeiro: de onde vem o faturamento líquido */}
-      <Panel title="Resumo financeiro do período" hint="Mesma base do Controle de caixa: os números sempre batem">
+      <Panel title="Resumo financeiro do período" hint="Entradas menos estornos e descontos retroativos: de onde vem o faturamento líquido">
         <dl className="space-y-2.5 text-sm">
           <div className="flex items-baseline justify-between gap-3"><dt className="text-muted">Valor original das vendas</dt><dd className="font-semibold text-ink">{formatBRL(c?.original_total ?? 0)}</dd></div>
           <div className="flex items-baseline justify-between gap-3"><dt className="text-muted">Descontos dados na venda</dt><dd className="font-semibold text-ink">− {formatBRL(c?.sale_discounts ?? 0)}</dd></div>
@@ -183,6 +185,14 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             items={(c?.categories ?? []).map((i) => ({ name: i.name, value: Number(i.revenue), label: formatBRL(Number(i.revenue)), sub: `${i.qty} un.` }))} />
         </Panel>
       </div>
+
+      {/* Detalhamento financeiro (antes na página Controle de caixa): recolhido por padrão para não pesar a tela */}
+      <section aria-label="Detalhamento financeiro" className="space-y-4">
+        <DailySummary daily={c?.daily ?? []} />
+        <Suspense fallback={<div className="adm-card h-16 animate-pulse" aria-hidden="true" />}>
+          <Movements supabase={supabase} de={de} ate={ate} />
+        </Suspense>
+      </section>
     </div>
   );
 }

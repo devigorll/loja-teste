@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getCurrentStore } from "@/lib/store-context";
 
@@ -38,19 +39,19 @@ async function getBadgeMap(supabase: ReturnType<typeof createPublicClient>, stor
   return map;
 }
 
-export async function getStore(): Promise<Store> {
+export const getStore = cache(async (): Promise<Store> => {
   const current = await getCurrentStore();
   if (!current) return { store_id: "", name: "Loja", social_links: {}, opening_hours: {} } as unknown as Store;
   const { data } = await createPublicClient().from("store_settings").select("*").eq("store_id", current.id).maybeSingle();
   return { ...(data ?? { name: current.name, social_links: {}, opening_hours: {} }), store_id: current.id } as Store;
-}
+});
 
-export async function getCategories() {
+export const getCategories = cache(async () => {
   const current = await getCurrentStore();
   if (!current) return [];
   const { data } = await createPublicClient().from("categories").select("id,name,slug").eq("store_id", current.id).order("position");
   return data ?? [];
-}
+});
 
 export async function getProducts(f: Filters = {}): Promise<Product[]> {
   const current = await getCurrentStore();

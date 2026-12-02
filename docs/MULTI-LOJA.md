@@ -41,7 +41,7 @@ Este guia explica **o que mudou**, **como migrar o banco atual** para a arquitet
 
 - **Novos:** `src/lib/store-context.ts` (descobre a loja do site), `src/lib/supabase/public.ts` (conexão pública sem login), `src/components/admin/metric-value.tsx` (números dos cartões que se ajustam à largura).
 - **Alterados (loja):** `src/lib/catalog.ts`, `src/lib/auth/require-staff.ts`, `src/app/(public)/layout.tsx`, `src/app/(public)/carrinho/page.tsx`, `src/components/shop/cart-view.tsx`, `src/app/admin/acesso-negado/page.tsx`, `src/app/admin/(panel)/layout.tsx` (mostra o nome da loja), `src/app/admin/(panel)/estoque/page.tsx`, `src/app/admin/(panel)/estoque/[id]/page.tsx`, `src/components/admin/badge-rules-form.tsx`, `src/components/admin/product-images.tsx` (fotos na pasta da loja), `src/components/admin/admin-shell.tsx`.
-- **Alterados (responsividade dos cartões):** `src/app/globals.css`, dashboard (`admin/(panel)/page.tsx`), `caixa/page.tsx`, `vendas/[id]/page.tsx`, `revenue-history.tsx`, `order-lines.tsx`.
+- **Alterados (responsividade dos cartões):** `src/app/globals.css`, dashboard (`admin/(panel)/page.tsx`), `vendas/[id]/page.tsx`, `revenue-history.tsx`, `order-lines.tsx`.
 - **Proteção do build:** `scripts/verify-structure.mjs` (confere os arquivos novos).
 
 ---
@@ -119,7 +119,7 @@ select p.full_name, p.role, p.is_active, s.slug as loja, u.email
 4. **Como identificar:** pedidos com `is_demo = true`, código `DEMO-0001...` e observação `[DEMO] Dados de demonstração`.
 5. **Rodar duas vezes é seguro:** se já houver demonstração na loja, avisa e não faz nada. Os valores são sempre os mesmos.
 6. **Para apagar:** `demo/002_remove_demo_data.sql` → Run. Remove só o que é demonstração (vendas reais não são tocadas).
-7. Efeitos esperados: dashboard, gráficos mensal/anual, caixa e histórico passam a mostrar dados; os selos "Mais vendido" do site podem refletir as vendas de demonstração dos últimos 30 dias (some ao remover os dados).
+7. Efeitos esperados: dashboard (incluindo as movimentações financeiras), gráficos mensal/anual e histórico passam a mostrar dados; os selos "Mais vendido" do site podem refletir as vendas de demonstração dos últimos 30 dias (some ao remover os dados).
 
 ---
 
@@ -144,7 +144,7 @@ select p.full_name, p.role, p.is_active, s.slug as loja, u.email
 
 **C) Teste manual no app:**
 1. Logue como administrador da loja A e anote o código de um pedido. Saia.
-2. Logue como administrador da loja B: **não aparece nenhum dado da loja A** (pedidos, vendas, caixa, produtos, estoque, dashboard).
+2. Logue como administrador da loja B: **não aparece nenhum dado da loja A** (pedidos, vendas, movimentações financeiras, produtos, estoque, dashboard).
 3. Cole na barra de endereço o link de um pedido da loja A (`/admin/possiveis-vendas/<id>`) estando logado na B: deve dar **“não encontrado”**.
 4. O menu mostra sempre o **nome da loja** do usuário logado.
 

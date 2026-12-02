@@ -1,9 +1,12 @@
-import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/shop/product-card";
-import { getProductBySlug, getRelated, mainImage } from "@/lib/catalog";
+import { Reveal } from "@/components/shop/reveal";
+import { getProductBySlug, getRelated, getStore, mainImage } from "@/lib/catalog";
 import { BADGE_LABEL } from "@/lib/product-utils";
+import { ProductGallery } from "./product-gallery";
 import { ProductPurchase } from "./product-purchase";
 
 export const dynamic = "force-dynamic";
@@ -19,35 +22,56 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
 
-  const related = await getRelated(product);
+  const [related, store] = await Promise.all([getRelated(product), getStore()]);
   const images = [...product.product_images].sort((a, b) => a.position - b.position);
+  const details = [
+    store.delivery_info && { title: "Entrega", text: store.delivery_info },
+    store.pickup_info && { title: "Retirada na loja", text: store.pickup_info },
+  ].filter(Boolean) as { title: string; text: string }[];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto lg:grid lg:overflow-visible">
-          {images.map((img, i) => (
-            <div key={img.url} className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
-              <Image src={img.url} alt={img.alt ?? product.name} fill priority={i === 0} unoptimized={img.url.endsWith(".svg")} sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-            </div>
-          ))}
-        </div>
+    <div className="sh-wrap pb-10 pt-4 sm:pt-6">
+      <nav aria-label="Você está em" className="mb-4 flex items-center gap-1.5 text-xs text-muted sm:mb-6">
+        <Link href="/" className="hover:text-ink">Início</Link><ChevronRight size={12} />
+        <Link href="/catalogo" className="hover:text-ink">Catálogo</Link>
+        {product.categories && <><ChevronRight size={12} /><Link href={`/catalogo?categoria=${product.categories.slug}`} className="hover:text-ink">{product.categories.name}</Link></>}
+      </nav>
 
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="flex items-center gap-2 text-sm text-neutral-500">{product.categories?.name}{product.badge && <span className="rounded-full border border-neutral-950 px-2.5 py-0.5 text-xs font-semibold text-neutral-950 dark:border-white dark:text-white">{BADGE_LABEL[product.badge]}</span>}</p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">{product.name}</h1>
-          <p className="mt-4 max-w-prose text-neutral-600 dark:text-neutral-400">{product.description}</p>
-          <div className="mt-8">
-            <ProductPurchase key={product.id} product={product} image={mainImage(product)} />
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="-mx-4 sm:mx-0 lg:col-span-7"><ProductGallery images={images} name={product.name} /></div>
+
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-[calc(var(--sh-hdr,4rem)+1.5rem)] lg:transition-[top] lg:duration-300">
+            <p className="flex items-center gap-2 text-sm text-muted">
+              {product.categories?.name}
+              {product.badge && <span className="border border-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ink">{BADGE_LABEL[product.badge]}</span>}
+            </p>
+            <h1 className="sh-display mt-2 text-5xl sm:text-6xl">{product.name}</h1>
+            <div className="mt-8">
+              <ProductPurchase key={product.id} product={product} image={mainImage(product)} />
+            </div>
+            {product.description && <p className="mt-8 max-w-prose border-t border-line pt-6 leading-relaxed text-muted">{product.description}</p>}
+            {details.length > 0 && (
+              <div className="mt-6 divide-y divide-line border-y border-line">
+                {details.map((d) => (
+                  <details key={d.title} className="group py-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
+                      {d.title}<span className="text-xl leading-none transition-transform duration-300 group-open:rotate-45">+</span>
+                    </summary>
+                    <p className="mt-3 text-sm text-muted">{d.text}</p>
+                  </details>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="mb-6 text-2xl font-bold tracking-tight">Você também pode gostar</h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-            {related.map((p) => <ProductCard key={p.id} product={p} />)}
+        <section className="mt-20 sm:mt-28">
+          <Reveal><h2 className="sh-display mb-6 text-4xl sm:text-5xl">Você também pode gostar</h2></Reveal>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+            {related.map((p, i) => <Reveal key={p.id} delay={i * 0.06} y={18}><ProductCard product={p} /></Reveal>)}
           </div>
         </section>
       )}

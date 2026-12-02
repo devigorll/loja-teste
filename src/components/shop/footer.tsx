@@ -1,29 +1,50 @@
+import Link from "next/link";
+import { BrandMark } from "@/components/brand/brand-mark";
 import type { Store } from "@/lib/catalog";
+import { BackToTop } from "./back-to-top";
 
 export function Footer({ store }: { store: Store }) {
   const wa = store.whatsapp ? `https://wa.me/${store.whatsapp}` : null;
+  const col = "space-y-2 text-sm text-muted";
+  const head = "sh-eyebrow mb-4 !text-ink";
+  const link = "sh-link hover:text-ink";
   return (
-    <footer className="mt-24 border-t border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
-        <div>
-          <p className="text-xl font-black tracking-tight">{store.name}</p>
-          {store.description && <p className="mt-3 max-w-xs text-sm text-neutral-600 dark:text-neutral-400">{store.description}</p>}
+    <footer className="sh-dark mt-24 sm:mt-32">
+      <div className="sh-wrap grid gap-10 py-14 sm:py-16 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <p className="flex items-center gap-2 text-2xl"><BrandMark size={20} /><span className="sh-display">{store.name}</span></p>
+          {store.description && <p className="mt-4 max-w-xs text-sm text-muted">{store.description}</p>}
         </div>
-        <div className="space-y-1 text-sm text-neutral-600 dark:text-neutral-400">
-          <p className="mb-2 font-semibold text-neutral-950 dark:text-white">Atendimento</p>
-          {wa && <p><a className="underline" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>}
+        <div className={`${col} md:col-span-2`}>
+          <p className={head}>Loja</p>
+          <p><Link className={link} href="/catalogo?ordem=novidades">Novidades</Link></p>
+          <p><Link className={link} href="/catalogo">Catálogo</Link></p>
+          <p><Link className={link} href="/carrinho">Sacola</Link></p>
+        </div>
+        <div className={`${col} md:col-span-2`}>
+          <p className={head}>Atendimento</p>
+          {wa && <p><a className={link} href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>}
           {store.phone && <p>{store.phone}</p>}
           {store.address && <p>{store.address}</p>}
           {Object.entries(store.opening_hours).map(([k, v]) => <p key={k}>{k}: {v}</p>)}
         </div>
-        <div className="space-y-1 text-sm text-neutral-600 dark:text-neutral-400">
-          <p className="mb-2 font-semibold text-neutral-950 dark:text-white">Entrega e retirada</p>
+        <div className={`${col} md:col-span-3`}>
+          <p className={head}>Entrega e retirada</p>
           {store.delivery_info && <p>{store.delivery_info}</p>}
           {store.pickup_info && <p>{store.pickup_info}</p>}
           {Object.entries(store.social_links).map(([k, v]) => (
-            <p key={k}><a className="underline" href={v} target="_blank" rel="noopener noreferrer">{k}</a></p>
+            <p key={k}><a className={link} href={v} target="_blank" rel="noopener noreferrer">{k}</a></p>
           ))}
         </div>
+      </div>
+
+      <div aria-hidden="true" className="sh-wrap overflow-hidden">
+        <p className="sh-display select-none whitespace-nowrap text-center text-[clamp(3.5rem,19vw,17rem)] leading-[0.8] text-ink/10">{store.name}</p>
+      </div>
+
+      <div className="sh-wrap flex items-center justify-between border-t border-line py-5 text-xs text-muted">
+        <span>© {new Date().getFullYear()} {store.name}</span>
+        <BackToTop />
       </div>
     </footer>
   );

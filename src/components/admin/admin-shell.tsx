@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Boxes, ClipboardList, ExternalLink, LayoutDashboard, Menu, Receipt, ShieldCheck, Store, Wallet, X } from "lucide-react";
+import { Boxes, ClipboardList, ExternalLink, LayoutDashboard, Menu, Receipt, ShieldCheck, X } from "lucide-react";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { SignOutButton } from "./sign-out-button";
 import { AdminThemeToggle } from "./admin-theme-toggle";
 
@@ -13,7 +14,6 @@ const NAV = [
   { href: "/admin/possiveis-vendas", label: "Possíveis vendas", short: "Pedidos", icon: ClipboardList, exact: false, tab: true },
   { href: "/admin/vendas", label: "Histórico de vendas", short: "Vendas", icon: Receipt, exact: false, tab: true },
   { href: "/admin/estoque", label: "Controle de estoque", short: "Estoque", icon: Boxes, exact: false, tab: true },
-  { href: "/admin/caixa", label: "Controle de caixa", short: "Caixa", icon: Wallet, exact: false, tab: true },
   { href: "/admin/seguranca", label: "Segurança", short: "Segurança", icon: ShieldCheck, exact: false, tab: false },
 ];
 const TABS = NAV.filter((n) => n.tab);
@@ -29,7 +29,7 @@ function Badge({ n, className = "" }: { n: number; className?: string }) {
 function Brand({ name }: { name: string }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5 font-black tracking-tight">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-black"><Store size={17} /></span>
+      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-black"><BrandMark size={16} /></span>
       <span className="min-w-0 truncate">{name}</span>
     </span>
   );
@@ -115,7 +115,7 @@ export function AdminShell({ name, role, pending, storeName, children }: {
 
       {/* Celular/tablet: navegação inferior (alcance do polegar) */}
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden">
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-5">
           {TABS.map((n) => {
             const on = isActive(pathname, n);
             return (

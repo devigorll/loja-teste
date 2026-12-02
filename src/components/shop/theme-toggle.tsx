@@ -11,12 +11,7 @@ export function ThemeToggle() {
   const dark = mounted && resolvedTheme === "dark";
 
   return (
-    <button
-      type="button"
-      aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-      className="grid size-10 place-items-center rounded-full transition hover:bg-neutral-100 active:scale-90 dark:hover:bg-neutral-800"
-    >
+    <button type="button" aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"} onClick={() => setTheme(dark ? "light" : "dark")} className="sh-icon-btn">
       {dark ? <Sun size={20} /> : <Moon size={20} />}
     </button>
   );

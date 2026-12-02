@@ -1,60 +1,142 @@
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, MessageCircle, Store as StoreIcon, Truck } from "lucide-react";
 import { ProductCard } from "@/components/shop/product-card";
 import { Reveal } from "@/components/shop/reveal";
-import { getCategories, getProducts, getStore, type Product } from "@/lib/catalog";
+import { Hero } from "@/components/shop/hero";
+import { Carousel } from "@/components/shop/carousel";
+import { getCategories, getProducts, getStore, mainImage, type Product } from "@/lib/catalog";
 
 export const revalidate = 60;
 
+const HEADLINE = "Roupa para quem não espera a cidade acordar.";
+
 export default async function HomePage() {
   const [store, categories, products] = await Promise.all([getStore(), getCategories(), getProducts()]);
-  const featured = products.filter((p) => p.is_featured).slice(0, 4);
+  const available = products.filter((p) => p.product_variants.some((v) => v.stock > 0));
+  const featured = products.filter((p) => p.is_featured).slice(0, 8);
   const news = products.slice(0, 8);
+  const heroProduct = featured[0] ?? available[0] ?? products[0];
+  const spotlight = news[0];
+
+  // Imagem de cada categoria = foto do produto mais recente dela (dados reais, sem arquivos extras)
+  const tiles = categories.map((c) => {
+    const first = products.find((p) => p.categories?.slug === c.slug);
+    return { ...c, image: first ? mainImage(first) : null };
+  });
+  const marquee = [store.name, ...categories.map((c) => c.name)];
+
+  const info = [
+    store.delivery_info && { icon: Truck, title: "Entrega", text: store.delivery_info },
+    store.pickup_info && { icon: StoreIcon, title: "Retirada", text: store.pickup_info },
+    store.whatsapp && { icon: MessageCircle, title: "Atendimento", text: "Tire dúvidas e combine seu pedido direto pelo WhatsApp." },
+  ].filter(Boolean) as { icon: typeof Truck; title: string; text: string }[];
 
   return (
     <>
-      <section className="bg-neutral-950 text-white">
-        <div className="mx-auto flex min-h-[70dvh] max-w-7xl flex-col justify-end px-4 pb-14 pt-24 sm:px-6">
-          <Reveal>
-            <h1 className="max-w-4xl text-4xl font-black leading-[0.95] tracking-tighter sm:text-7xl lg:text-8xl">
-              Roupa para quem não espera a cidade acordar.
-            </h1>
-          </Reveal>
-          <Reveal delay={0.1}><p className="mt-5 max-w-md text-neutral-300">{store.description}</p></Reveal>
-          <Reveal delay={0.2} className="mt-8 flex flex-wrap gap-3">
-            <Link href="/catalogo?ordem=novidades" className="rounded-full bg-white px-7 py-3.5 font-semibold text-neutral-950 transition hover:bg-neutral-200 active:scale-95">Ver novidades</Link>
-            <Link href="/catalogo" className="rounded-full border border-white/40 px-7 py-3.5 font-semibold transition hover:bg-white/10 active:scale-95">Todo o catálogo</Link>
-          </Reveal>
-        </div>
-      </section>
+      <Hero headline={HEADLINE} description={store.description} image={heroProduct ? mainImage(heroProduct) : null} imageAlt={heroProduct?.name ?? ""} />
 
-      <Reveal className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <h2 className="mb-6 text-2xl font-bold tracking-tight">Categorias</h2>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <Link key={c.id} href={`/catalogo?categoria=${c.slug}`}
-              className="rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-medium transition hover:bg-neutral-950 hover:text-white active:scale-95 dark:border-neutral-700 dark:hover:bg-white dark:hover:text-neutral-950">{c.name}</Link>
+      {/* Faixa em movimento com as categorias (CSS puro, sem custo de JavaScript) */}
+      <div className="sh-marquee overflow-hidden border-y border-line py-4" aria-hidden="true">
+        <div className="sh-marquee-track">
+          {[0, 1].map((k) => (
+            <div key={k} className="flex shrink-0 items-center">
+              {marquee.map((t, i) => (
+                <span key={`${k}-${i}`} className="sh-display flex items-center text-3xl sm:text-4xl">
+                  <span className="px-6">{t}</span><span className="text-muted">/</span>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
-      </Reveal>
+      </div>
 
-      <Section title="Em destaque" href="/catalogo" items={featured} />
-      <Section title="Novidades" href="/catalogo?ordem=novidades" items={news} />
+      {tiles.length > 0 && (
+        <section className="sh-wrap pt-16 sm:pt-24" aria-label="Categorias">
+          <Reveal className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+            <h2 className="sh-display text-4xl sm:text-6xl">Compre por categoria</h2>
+          </Reveal>
+          <div className="sh-hide-scroll -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {tiles.map((c, i) => (
+              <Reveal key={c.id} delay={(i % 4) * 0.07} className="w-[68%] shrink-0 snap-start sm:w-auto">
+                <Link href={`/catalogo?categoria=${c.slug}`} className="group sh-media block aspect-[4/5]">
+                  {c.image && <Image src={c.image} alt="" fill unoptimized={c.image.endsWith(".svg")} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 68vw" className="object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.06]" />}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-white sm:p-5">
+                    <span className="sh-display text-3xl sm:text-4xl">{c.name}</span>
+                    <ArrowRight size={22} className="mb-1 -translate-x-2 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 max-sm:translate-x-0 max-sm:opacity-100" />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {featured.length > 0 && (
+        <section className="sh-wrap pt-16 sm:pt-24" aria-label="Em destaque">
+          <Reveal className="mb-6 flex items-end justify-between gap-4">
+            <h2 className="sh-display text-4xl sm:text-6xl">Em destaque</h2>
+            <Link href="/catalogo" className="sh-link shrink-0 text-sm font-semibold">Ver tudo</Link>
+          </Reveal>
+          <Carousel label="Produtos em destaque">
+            {featured.map((p, i) => (
+              <div key={p.id} className="w-[62%] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]">
+                <ProductCard product={p} priority={i < 2} />
+              </div>
+            ))}
+          </Carousel>
+        </section>
+      )}
+
+      {/* Faixa editorial invertida em relação ao tema */}
+      {spotlight && (
+        <section className="sh-invert mt-16 sm:mt-24" aria-label="Destaque">
+          <div className="sh-wrap grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-2 lg:gap-16">
+            <Reveal>
+              <p className="sh-eyebrow mb-4">Acabou de chegar</p>
+              <h2 className="sh-display text-5xl sm:text-7xl lg:text-8xl">{spotlight.name}</h2>
+              {spotlight.description && <p className="mt-5 line-clamp-3 max-w-md text-muted">{spotlight.description}</p>}
+              <Link href={`/produto/${spotlight.slug}`} className="sh-btn sh-btn-primary group mt-8">Conhecer <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" /></Link>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <Link href={`/produto/${spotlight.slug}`} className="sh-media group block aspect-[5/4]">
+                {mainImage(spotlight) && <Image src={mainImage(spotlight)!} alt={spotlight.name} fill unoptimized={mainImage(spotlight)!.endsWith(".svg")} sizes="(min-width:1024px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.04]" />}
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      <Grid title="Novidades" href="/catalogo?ordem=novidades" items={news} />
+
+      {info.length > 0 && (
+        <section className="sh-wrap pt-16 sm:pt-24" aria-label="Informações da loja">
+          <div className="grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3">
+            {info.map((it, i) => (
+              <Reveal key={it.title} delay={i * 0.08} className="bg-surface p-6 sm:p-8">
+                <it.icon size={26} strokeWidth={1.6} />
+                <h3 className="sh-display mt-4 text-2xl">{it.title}</h3>
+                <p className="mt-2 text-sm text-muted">{it.text}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
 
-function Section({ title, href, items }: { title: string; href: string; items: Product[] }) {
+function Grid({ title, href, items }: { title: string; href: string; items: Product[] }) {
   if (items.length === 0) return null;
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-      <Reveal className="mb-6 flex items-end justify-between">
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-        <Link href={href} className="text-sm font-medium underline underline-offset-4">Ver tudo</Link>
+    <section className="sh-wrap pt-16 sm:pt-24" aria-label={title}>
+      <Reveal className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+        <h2 className="sh-display text-4xl sm:text-6xl">{title}</h2>
+        <Link href={href} className="sh-link shrink-0 text-sm font-semibold">Ver tudo</Link>
       </Reveal>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-        {items.map((p, i) => (
-          <Reveal key={p.id} delay={(i % 4) * 0.06}><ProductCard product={p} /></Reveal>
-        ))}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+        {items.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.06} y={18}><ProductCard product={p} /></Reveal>)}
       </div>
     </section>
   );

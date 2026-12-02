@@ -42,10 +42,14 @@ const checks = [
   ["src/app/admin/(panel)/possiveis-vendas/[id]/page.tsx", "OrderDetailPage", "deve ser o detalhe do pedido"],
   ["src/app/admin/(panel)/vendas/page.tsx", "SalesHistoryPage", "deve ser o histórico de vendas"],
   ["src/app/admin/(panel)/vendas/[id]/page.tsx", "SaleDetailPage", "deve ser o detalhe da venda"],
-  ["src/app/admin/(panel)/caixa/page.tsx", "CashPage", "deve ser o controle de caixa"],
+  ["src/components/shop/header.tsx", "CartDrawer", "deve ser o cabeçalho da loja (com a gaveta da sacola)"],
+  ["src/components/shop/cart-drawer.tsx", "CartDrawer", "deve ser a gaveta da sacola"],
+  ["src/components/brand/brand-mark.tsx", "BrandMark", "deve ser o símbolo da marca"],
+  ["src/components/admin/cash-movements.tsx", "Movements", "deve conter as movimentações financeiras do dashboard"],
   ["src/app/admin/(panel)/seguranca/page.tsx", "SecurityPage", "deve ser a página de segurança"],
 ];
 const forbidden = ["src/app/(panel)", "src/components/admin/(panel)"];
+// (a página /admin/caixa foi incorporada ao Dashboard; o redirecionamento fica em next.config.ts)
 
 const problems = [];
 for (const [file, needle, hint] of checks) {
