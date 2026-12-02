@@ -66,7 +66,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       {editable && !pinSet && (
         <p className="rounded-xl bg-warn/15 p-3 text-sm font-medium text-warn">
-          O código de autorização ainda não foi definido. <Link href="/admin/seguranca" className="underline">Defina em Segurança</Link> para poder editar pedidos.
+          O código de autorização ainda não foi definido. <Link href="/admin/configuracoes/seguranca" className="underline">Defina em Segurança</Link> para poder editar pedidos.
         </p>
       )}
 

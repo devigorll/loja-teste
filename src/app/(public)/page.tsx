@@ -6,8 +6,12 @@ import { Reveal } from "@/components/shop/reveal";
 import { Hero } from "@/components/shop/hero";
 import { Carousel } from "@/components/shop/carousel";
 import { getCategories, getProducts, getStore, mainImage, type Product } from "@/lib/catalog";
+import { DEFAULT_CATEGORY_IMAGE } from "@/lib/defaults";
+import { isValidImageUrl, pickHeroImage, type HeroCandidate } from "@/lib/hero-image";
 
-export const revalidate = 60;
+// A loja é resolvida pelo domínio (headers), então a página já é gerada a cada acesso. Declarar isso evita que
+// um cache futuro congele o sorteio da imagem principal e as imagens de categoria editadas no painel.
+export const dynamic = "force-dynamic";
 
 const HEADLINE = "Roupa para quem não espera a cidade acordar.";
 
@@ -16,14 +20,18 @@ export default async function HomePage() {
   const available = products.filter((p) => p.product_variants.some((v) => v.stock > 0));
   const featured = products.filter((p) => p.is_featured).slice(0, 8);
   const news = products.slice(0, 8);
-  const heroProduct = featured[0] ?? available[0] ?? products[0];
   const spotlight = news[0];
 
-  // Imagem de cada categoria = foto do produto mais recente dela (dados reais, sem arquivos extras)
-  const tiles = categories.map((c) => {
-    const first = products.find((p) => p.categories?.slug === c.slug);
-    return { ...c, image: first ? mainImage(first) : null };
+  // Imagem principal: sorteada a cada carregamento entre as fotos reais dos produtos com estoque (sem consulta extra).
+  // Sem produtos/fotos válidas, o Hero usa a imagem padrão.
+  const pool: HeroCandidate[] = available.flatMap((p) => {
+    const url = mainImage(p);
+    return isValidImageUrl(url) ? [{ url, alt: p.name, slug: p.slug }] : [];
   });
+  const hero = pickHeroImage(pool);
+
+  // Imagem de cada categoria = a escolhida no painel (Configurações > Personalização). Sem ela, a imagem padrão.
+  const tiles = categories.map((c) => ({ ...c, image: isValidImageUrl(c.image_url) ? c.image_url : DEFAULT_CATEGORY_IMAGE }));
   const marquee = [store.name, ...categories.map((c) => c.name)];
 
   const info = [
@@ -34,7 +42,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero headline={HEADLINE} description={store.description} image={heroProduct ? mainImage(heroProduct) : null} imageAlt={heroProduct?.name ?? ""} />
+      <Hero headline={HEADLINE} description={store.description} image={hero?.url ?? null} imageAlt={hero?.alt ?? ""} href={hero ? `/produto/${hero.slug}` : null} />
 
       {/* Faixa em movimento com as categorias (CSS puro, sem custo de JavaScript) */}
       <div className="sh-marquee overflow-hidden border-y border-line py-4" aria-hidden="true">
@@ -60,7 +68,7 @@ export default async function HomePage() {
             {tiles.map((c, i) => (
               <Reveal key={c.id} delay={(i % 4) * 0.07} className="w-[68%] shrink-0 snap-start sm:w-auto">
                 <Link href={`/catalogo?categoria=${c.slug}`} className="group sh-media block aspect-[4/5]">
-                  {c.image && <Image src={c.image} alt="" fill unoptimized={c.image.endsWith(".svg")} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 68vw" className="object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.06]" />}
+                  <Image src={c.image} alt="" fill unoptimized={c.image.endsWith(".svg")} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 68vw" className="object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.06]" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                   <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-white sm:p-5">
                     <span className="sh-display text-3xl sm:text-4xl">{c.name}</span>

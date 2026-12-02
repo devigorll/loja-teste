@@ -46,11 +46,18 @@ export const getStore = cache(async (): Promise<Store> => {
   return { ...(data ?? { name: current.name, social_links: {}, opening_hours: {} }), store_id: current.id } as Store;
 });
 
-export const getCategories = cache(async () => {
+export type Category = { id: string; name: string; slug: string; image_url: string | null };
+
+export const getCategories = cache(async (): Promise<Category[]> => {
   const current = await getCurrentStore();
   if (!current) return [];
-  const { data } = await createPublicClient().from("categories").select("id,name,slug").eq("store_id", current.id).order("position");
-  return data ?? [];
+  const supabase = createPublicClient();
+  const q = (cols: string) => supabase.from("categories").select(cols).eq("store_id", current.id).order("position");
+  const { data, error } = await q("id,name,slug,image_url");
+  if (!error) return (data ?? []) as unknown as Category[];
+  // Segurança no deploy: se a migração 0014 ainda não foi aplicada, as categorias continuam aparecendo (sem imagem personalizada)
+  const fallback = await q("id,name,slug");
+  return ((fallback.data ?? []) as unknown as Category[]).map((c) => ({ ...c, image_url: null }));
 });
 
 export async function getProducts(f: Filters = {}): Promise<Product[]> {

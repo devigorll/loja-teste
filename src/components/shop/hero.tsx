@@ -2,15 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { m, useScroll, useTransform } from "framer-motion";
+import { DEFAULT_HERO_IMAGE } from "@/lib/defaults";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** Abertura da loja: título gigante, imagem de um produto real e leve parallax ao rolar. */
-export function Hero({ headline, description, image, imageAlt }: { headline: string; description: string | null; image: string | null; imageAlt: string }) {
+export function Hero({ headline, description, image, imageAlt, href }: { headline: string; description: string | null; image: string | null; imageAlt: string; href?: string | null }) {
   const ref = useRef<HTMLElement>(null);
+  // Foto sorteada no servidor. Se ela falhar ao carregar (arquivo removido, rede), cai na imagem padrão em vez de ficar um buraco.
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [image]);
+  const src = !image || failed ? DEFAULT_HERO_IMAGE : image;
+  const isDefault = src === DEFAULT_HERO_IMAGE;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-8%"]);
@@ -35,13 +41,17 @@ export function Hero({ headline, description, image, imageAlt }: { headline: str
           </m.div>
         </m.div>
 
-        {image && (
-          <m.div style={{ y: imgY }} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.3, ease: EASE }} className="hidden lg:col-span-5 lg:block">
-            <div className="sh-media aspect-[4/5]">
-              <Image src={image} alt={imageAlt} fill priority unoptimized={image.endsWith(".svg")} sizes="40vw" className="object-cover" />
-            </div>
-          </m.div>
-        )}
+        <m.div style={{ y: imgY }} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.3, ease: EASE }} className="hidden lg:col-span-5 lg:block">
+          {(() => {
+            const media = (
+              <div className="sh-media group aspect-[4/5]">
+                <Image src={src} alt={isDefault ? "" : imageAlt} fill priority unoptimized={src.endsWith(".svg")} sizes="40vw" onError={() => setFailed(true)}
+                  className="object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.03]" />
+              </div>
+            );
+            return href && !isDefault ? <Link href={href} aria-label={`Ver ${imageAlt}`}>{media}</Link> : media;
+          })()}
+        </m.div>
       </div>
     </section>
   );

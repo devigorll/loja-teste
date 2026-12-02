@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Boxes, ClipboardList, ExternalLink, LayoutDashboard, Menu, Receipt, ShieldCheck, X } from "lucide-react";
+import { Boxes, ClipboardList, ExternalLink, LayoutDashboard, Menu, Receipt, Settings, X } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SignOutButton } from "./sign-out-button";
 import { AdminThemeToggle } from "./admin-theme-toggle";
@@ -14,7 +14,7 @@ const NAV = [
   { href: "/admin/possiveis-vendas", label: "Possíveis vendas", short: "Pedidos", icon: ClipboardList, exact: false, tab: true },
   { href: "/admin/vendas", label: "Histórico de vendas", short: "Vendas", icon: Receipt, exact: false, tab: true },
   { href: "/admin/estoque", label: "Controle de estoque", short: "Estoque", icon: Boxes, exact: false, tab: true },
-  { href: "/admin/seguranca", label: "Segurança", short: "Segurança", icon: ShieldCheck, exact: false, tab: false },
+  { href: "/admin/configuracoes", label: "Configurações", short: "Config.", icon: Settings, exact: false, tab: false },
 ];
 const TABS = NAV.filter((n) => n.tab);
 const ROLES = { admin: "Administrador", manager: "Gerente", staff: "Equipe" } as const;

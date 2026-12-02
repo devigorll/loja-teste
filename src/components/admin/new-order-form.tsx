@@ -58,7 +58,7 @@ export function NewOrderForm({ catalog, stock, pinSet }: Props) {
     <div className="space-y-6">
       {!pinSet && (
         <p className="rounded-xl bg-warn/15 p-3 text-sm font-medium text-warn">
-          O código de autorização ainda não foi definido. Defina em <a href="/admin/seguranca" className="underline">Segurança</a> para poder registrar pedidos.
+          O código de autorização ainda não foi definido. Defina em <a href="/admin/configuracoes/seguranca" className="underline">Segurança</a> para poder registrar pedidos.
         </p>
       )}
 

@@ -5,16 +5,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ImagePlus, RefreshCw, Star, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { BUCKET, IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, storagePathFromUrl, type AdminImage } from "@/lib/admin/products";
+import { IMAGE_TYPES, MAX_IMAGES, type AdminImage } from "@/lib/admin/products";
+import { imagePath, removeImageByPath, removeImageByUrl, uploadImage, validateImage } from "@/lib/admin/uploads";
 import { ConfirmDialog } from "./confirm-dialog";
-
-const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
-
-function validate(file: File): string | null {
-  if (!IMAGE_TYPES.includes(file.type)) return `“${file.name}”: use JPG, PNG, WebP ou AVIF.`;
-  if (file.size > MAX_IMAGE_BYTES) return `“${file.name}”: o arquivo passa de 5 MB.`;
-  return null;
-}
 
 /** Fotos do produto: enviar, trocar, remover e escolher a principal (a primeira aparece no site). */
 export function ProductImages({ productId, productName, images, storeId }: { productId: string; productName: string; images: AdminImage[]; storeId: string }) {
@@ -28,25 +21,16 @@ export function ProductImages({ productId, productName, images, storeId }: { pro
 
   const sorted = [...images].sort((a, b) => a.position - b.position);
 
-  async function uploadFile(file: File) {
-    const supabase = createClient();
-    const path = `${storeId}/products/${productId}/${crypto.randomUUID()}.${EXT[file.type]}`; // cada loja escreve só na própria pasta
-    const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false, cacheControl: "31536000" });
-    if (upErr) throw new Error(upErr.message);
-    return { path, url: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
-  }
-
-  const removeObject = async (url: string) => {
-    const old = storagePathFromUrl(url);
-    if (old) await createClient().storage.from(BUCKET).remove([old]); // melhor esforço
-  };
+  // cada loja escreve só na própria pasta
+  const uploadFile = (file: File) => uploadImage(createClient(), imagePath(storeId, `products/${productId}`, file), file);
+  const removeObject = (url: string) => removeImageByUrl(createClient(), url);
 
   async function onAdd(files: FileList | null) {
     if (!files || files.length === 0) return;
     setError(null);
     const list = Array.from(files);
     if (sorted.length + list.length > MAX_IMAGES) { setError(`Cada produto pode ter até ${MAX_IMAGES} fotos.`); return; }
-    for (const f of list) { const v = validate(f); if (v) { setError(v); return; } }
+    for (const f of list) { const v = validateImage(f); if (v) { setError(v); return; } }
 
     setBusy("Enviando fotos...");
     const supabase = createClient();
@@ -55,7 +39,7 @@ export function ProductImages({ productId, productName, images, storeId }: { pro
       for (const f of list) {
         const up = await uploadFile(f);
         const { error: dbErr } = await supabase.from("product_images").insert({ product_id: productId, url: up.url, alt: productName, position: pos++ });
-        if (dbErr) { await supabase.storage.from(BUCKET).remove([up.path]); throw new Error(dbErr.message); }
+        if (dbErr) { await removeImageByPath(supabase, up.path); throw new Error(dbErr.message); }
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao enviar a foto.");
@@ -71,14 +55,14 @@ export function ProductImages({ productId, productName, images, storeId }: { pro
     if (replaceRef.current) replaceRef.current.value = "";
     if (!file || !target) return;
     setError(null);
-    const v = validate(file);
+    const v = validateImage(file);
     if (v) { setError(v); return; }
 
     setBusy("Substituindo foto...");
     try {
       const up = await uploadFile(file);
       const { error: dbErr } = await createClient().from("product_images").update({ url: up.url }).eq("id", target.id);
-      if (dbErr) { await createClient().storage.from(BUCKET).remove([up.path]); throw new Error(dbErr.message); }
+      if (dbErr) { await removeImageByPath(createClient(), up.path); throw new Error(dbErr.message); }
       await removeObject(target.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao substituir a foto.");

@@ -48,7 +48,9 @@ const checks = [
   ["src/lib/admin/variants.ts", "draftFromProduct", "deve ser o modelo de edição das variações"],
   ["src/components/brand/brand-mark.tsx", "BrandMark", "deve ser o símbolo da marca"],
   ["src/components/admin/cash-movements.tsx", "Movements", "deve conter as movimentações financeiras do dashboard"],
-  ["src/app/admin/(panel)/seguranca/page.tsx", "SecurityPage", "deve ser a página de segurança"],
+  ["src/app/admin/(panel)/configuracoes/seguranca/page.tsx", "SecurityPage", "deve ser a página de segurança"],
+  ["src/app/admin/(panel)/configuracoes/personalizacao/page.tsx", "CustomizationPage", "deve ser a página de personalização da loja"],
+  ["src/components/admin/category-images.tsx", "CategoryImages", "deve ser o gerenciador de imagens de categoria"],
 ];
 const forbidden = ["src/app/(panel)", "src/components/admin/(panel)"];
 // (a página /admin/caixa foi incorporada ao Dashboard; o redirecionamento fica em next.config.ts)
