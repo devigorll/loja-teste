@@ -4,10 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import { loadCatalog } from "@/lib/admin/catalog";
 import { PageHeader } from "@/components/admin/page-header";
 import { NewOrderForm } from "@/components/admin/new-order-form";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewOrderPage() {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const supabase = await createClient();
   const [{ catalog, stock }, { data: pin }] = await Promise.all([loadCatalog(supabase), supabase.rpc("pin_status")]);
   const pinSet = Boolean((pin as { is_set?: boolean } | null)?.is_set);

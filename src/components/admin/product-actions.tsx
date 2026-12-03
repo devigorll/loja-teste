@@ -6,6 +6,7 @@ import { Archive, ArchiveRestore, Eye, EyeOff, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BUCKET, storagePathFromUrl, type Status } from "@/lib/admin/products";
 import { ConfirmDialog } from "./confirm-dialog";
+import { friendlyError } from "@/lib/security/errors";
 
 type Props = {
   product: { id: string; name: string; status: Status };
@@ -27,7 +28,7 @@ export function ProductActions({ product, isAdmin, afterDelete, full = false }: 
     setBusy(true); setError(null);
     const { error: err } = await createClient().rpc("set_product_status", { p_product_id: product.id, p_status: status });
     setBusy(false);
-    if (err) { setError(err.message); return false; }
+    if (err) { setError(friendlyError(err)); return false; }
     setConfirm(null);
     router.refresh();
     return true;
@@ -39,7 +40,7 @@ export function ProductActions({ product, isAdmin, afterDelete, full = false }: 
     // guarda os caminhos das fotos antes de excluir, para limpar o Storage depois
     const { data: imgs } = await supabase.from("product_images").select("url").eq("product_id", product.id);
     const { error: err } = await supabase.rpc("delete_product", { p_product_id: product.id });
-    if (err) { setBusy(false); setError(err.message); return; }
+    if (err) { setBusy(false); setError(friendlyError(err)); return; }
     const paths = ((imgs ?? []) as { url: string }[]).map((i) => storagePathFromUrl(i.url)).filter((p): p is string => Boolean(p));
     if (paths.length) await supabase.storage.from(BUCKET).remove(paths); // melhor esforço
     setBusy(false);

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { IMAGE_TYPES, MAX_IMAGES, type AdminImage } from "@/lib/admin/products";
 import { imagePath, removeImageByPath, removeImageByUrl, uploadImage, validateImage } from "@/lib/admin/uploads";
 import { ConfirmDialog } from "./confirm-dialog";
+import { friendlyError } from "@/lib/security/errors";
 
 /** Fotos do produto: enviar, trocar, remover e escolher a principal (a primeira aparece no site). */
 export function ProductImages({ productId, productName, images, storeId }: { productId: string; productName: string; images: AdminImage[]; storeId: string }) {
@@ -76,7 +77,7 @@ export function ProductImages({ productId, productName, images, storeId }: { pro
     const ids = [img.id, ...sorted.filter((i) => i.id !== img.id).map((i) => i.id)];
     const { error: err } = await createClient().rpc("reorder_product_images", { p_product_id: productId, p_ids: ids });
     setBusy(null);
-    if (err) { setError(err.message); return; }
+    if (err) { setError(friendlyError(err)); return; }
     router.refresh();
   }
 
@@ -85,7 +86,7 @@ export function ProductImages({ productId, productName, images, storeId }: { pro
     if (!img) return;
     setBusy("Removendo...");
     const { error: err } = await createClient().from("product_images").delete().eq("id", img.id);
-    if (err) { setBusy(null); setError(err.message); setRemoving(null); return; }
+    if (err) { setBusy(null); setError(friendlyError(err)); setRemoving(null); return; }
     await removeObject(img.url);
     setBusy(null); setRemoving(null);
     router.refresh();

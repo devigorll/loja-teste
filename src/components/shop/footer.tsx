@@ -2,9 +2,11 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
 import type { Store } from "@/lib/catalog";
 import { BackToTop } from "./back-to-top";
+import { safeHttpUrl, whatsappHref } from "@/lib/security/urls";
+import { normalizeWhatsApp } from "@/lib/whatsapp";
 
 export function Footer({ store }: { store: Store }) {
-  const wa = store.whatsapp ? `https://wa.me/${store.whatsapp}` : null;
+  const wa = whatsappHref(normalizeWhatsApp(store.whatsapp));
   const col = "space-y-2 text-sm text-muted";
   const head = "sh-eyebrow mb-4 !text-ink";
   const link = "sh-link hover:text-ink";
@@ -32,9 +34,10 @@ export function Footer({ store }: { store: Store }) {
           <p className={head}>Entrega e retirada</p>
           {store.delivery_info && <p>{store.delivery_info}</p>}
           {store.pickup_info && <p>{store.pickup_info}</p>}
-          {Object.entries(store.social_links).map(([k, v]) => (
-            <p key={k}><a className={link} href={v} target="_blank" rel="noopener noreferrer">{k}</a></p>
-          ))}
+          {Object.entries(store.social_links).map(([k, v]) => {
+            const href = safeHttpUrl(v); // só http(s): um "javascript:" cadastrado por engano ou má-fé nunca vira link
+            return href ? <p key={k}><a className={link} href={href} target="_blank" rel="noopener noreferrer">{k}</a></p> : null;
+          })}
         </div>
       </div>
 

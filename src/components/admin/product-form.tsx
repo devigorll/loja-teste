@@ -7,6 +7,7 @@ import { BADGE_OPTIONS, STATUS_HELP, STATUS_LABEL, parseMoney, type ProductDraft
 import { diffDraft, toPayload, validateDraft, type VariantsDraft } from "@/lib/admin/variants";
 import { VariantEditor } from "./variant-editor";
 import { ChangeReviewDialog } from "./change-review-dialog";
+import { friendlyError } from "@/lib/security/errors";
 
 export type { ProductDraft };
 
@@ -57,7 +58,7 @@ export function ProductForm({ mode, productId, categories, initial, initialVaria
     };
     const { data, error: err } = await createClient().rpc("admin_save_product", { p_id: productId ?? null, p_data: payload });
     setBusy(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError(friendlyError(err)); return; }
     const r = data as { ok: boolean; id: string } | null;
     if (!r?.ok) { setError("Não foi possível salvar o produto."); return; }
     setReview(false);

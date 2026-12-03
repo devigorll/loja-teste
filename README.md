@@ -14,3 +14,6 @@ Opcionais: `tests/check_multitenant.sql`, `tests/isolation_test.sql`, `demo/001_
 
 ## Variáveis no Vercel
 NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY (opcional: STORE_SLUG)
+
+## Segurança
+Auditoria, correções, testes e manuais: [`docs/seguranca/00-LEIA-PRIMEIRO.md`](docs/seguranca/00-LEIA-PRIMEIRO.md). Verificação local: `npm run security:check` e `npm test`.

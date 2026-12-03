@@ -5,6 +5,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { PAGE_SIZE, SALE_STATUS, adjustBadge, listSales, parseSalesFilters, type SalesFilters } from "@/lib/admin/sales";
 import { PageHeader } from "@/components/admin/page-header";
 import { PeriodPresets } from "@/components/admin/period-presets";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 type SP = Record<string, string | undefined>;
@@ -21,6 +22,7 @@ const qs = (f: SalesFilters, more: Record<string, string> = {}) =>
   new URLSearchParams({ de: f.de, ate: f.ate, ...extraOf(f), ...more }).toString();
 
 export default async function SalesHistoryPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const sp = await searchParams;
   const f = parseSalesFilters(sp);
   const page = Math.max(1, Number(sp.pagina) || 1);
@@ -70,7 +72,7 @@ export default async function SalesHistoryPage({ searchParams }: { searchParams:
 
       {error && (
         <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">
-          Erro ao carregar as vendas: {error}. Se a mensagem citar “list_sales”, rode o SQL 0005 no Supabase.
+          Não foi possível carregar as vendas. Tente novamente; se persistir, confira se todas as migrações do banco foram aplicadas.
         </p>
       )}
 

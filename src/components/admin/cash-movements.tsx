@@ -40,7 +40,7 @@ export async function Movements({ supabase, de, ate }: { supabase: SupabaseClien
   return (
     <CollapsibleSection title="Movimentações financeiras">
       {error ? (
-        <p role="alert" className="mt-4 rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">Não foi possível carregar as movimentações: {error}.</p>
+        <p role="alert" className="mt-4 rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">Não foi possível carregar as movimentações. Tente novamente.</p>
       ) : tx.length === 0 ? (
         <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">Nenhuma movimentação no período.</p>
       ) : (

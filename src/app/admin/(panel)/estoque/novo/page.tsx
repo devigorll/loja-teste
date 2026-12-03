@@ -5,10 +5,12 @@ import { PageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import type { ProductDraft } from "@/lib/admin/products";
 import { emptyDraft } from "@/lib/admin/variants";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProductPage() {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const supabase = await createClient();
   const { data: cats } = await supabase.from("categories").select("id, name").order("position");
 

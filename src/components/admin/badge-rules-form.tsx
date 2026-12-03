@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { friendlyError } from "@/lib/security/errors";
 
 export type BadgeRules = { new_badge_days: number; bestseller_top_n: number; bestseller_min_units: number; bestseller_window_days: number };
 
@@ -35,7 +36,7 @@ export function BadgeRulesForm({ initial, canEdit, storeId }: { initial: BadgeRu
     setBusy(true);
     const { error } = await createClient().from("store_settings").update(out).eq("store_id", storeId);
     setBusy(false);
-    if (error) { setMsg({ ok: false, text: error.message }); return; }
+    if (error) { setMsg({ ok: false, text: friendlyError(error) }); return; }
     setMsg({ ok: true, text: "Regras salvas. Os selos do site já usam os novos valores." });
     router.refresh();
   }

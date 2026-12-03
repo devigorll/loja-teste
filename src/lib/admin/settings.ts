@@ -3,7 +3,7 @@
  *  1) acrescente um item aqui; 2) crie a página em app/admin/(panel)/configuracoes/<slug>/page.tsx
  *  usando <SettingsSection slug="<slug>">. O menu de abas e os links se atualizam sozinhos.
  */
-export const SETTINGS_SECTIONS = [
+export const SETTINGS_SECTIONS: readonly { slug: string; label: string; description: string; adminOnly?: boolean }[] = [
   {
     slug: "personalizacao",
     label: "Personalização da loja",
@@ -14,7 +14,13 @@ export const SETTINGS_SECTIONS = [
     label: "Segurança",
     description: "O código de 4 dígitos autoriza alterações em pedidos e a confirmação de pedidos editados. Ele é guardado criptografado e conferido pelo banco de dados. Após 5 erros seguidos, fica bloqueado por 15 minutos.",
   },
-] as const;
+  {
+    slug: "auditoria",
+    label: "Auditoria",
+    description: "Histórico de quem criou, alterou ou excluiu produtos, variações, categorias, formas de pagamento, usuários e configurações. Só administradores veem esta tela.",
+    adminOnly: true,
+  },
+];
 
-export type SettingsSlug = (typeof SETTINGS_SECTIONS)[number]["slug"];
-export const settingsHref = (slug: SettingsSlug) => `/admin/configuracoes/${slug}`;
+export type SettingsSlug = "personalizacao" | "seguranca" | "auditoria";
+export const settingsHref = (slug: string) => `/admin/configuracoes/${slug}`;

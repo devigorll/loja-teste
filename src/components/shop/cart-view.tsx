@@ -10,6 +10,7 @@ import { useCart } from "@/lib/store/cart";
 import { formatBRL } from "@/lib/format";
 import { buildWhatsAppUrl, type OrderResult } from "@/lib/whatsapp";
 import { variantText } from "@/lib/variant-label";
+import { friendlyError } from "@/lib/security/errors";
 
 // Destino do "Continuar comprando": tela inicial da loja. Para mudar o destino no futuro, basta alterar aqui.
 const HOME_HREF = "/";
@@ -83,7 +84,7 @@ export function CartView({ whatsapp, storeId }: { whatsapp: string | null; store
       p_idempotency_key: idemKey.current,
     });
     if (rpcError || !data) {
-      setError(rpcError?.message ?? "Não foi possível registrar o pedido. Tente novamente.");
+      setError(friendlyError(rpcError, "Não foi possível registrar o pedido. Tente novamente."));
       setSending(false);
       refresh();
       return;

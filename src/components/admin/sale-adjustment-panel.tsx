@@ -9,6 +9,7 @@ import { parseMoney } from "@/lib/admin/products";
 import { computeDiscount, type DiscountState } from "@/lib/discount";
 import { DiscountFields } from "./discount-fields";
 import { PinDialog } from "./pin-dialog";
+import { friendlyError } from "@/lib/security/errors";
 
 type Mode = "full" | "partial" | "discount";
 const MODES: { v: Mode; label: string; help: string }[] = [
@@ -67,7 +68,7 @@ export function SaleAdjustmentPanel({ saleId, code, remaining }: { saleId: strin
       p_sale_id: saleId, p_mode: mode, p_amount: mode === "full" ? null : amount, p_reason: reason, p_pin: pin,
     });
     setBusy(false);
-    if (err) { setDialog(false); setFormError(err.message); return; } // regra de negócio (ex.: valor acima do saldo)
+    if (err) { setDialog(false); setFormError(friendlyError(err)); return; } // regra de negócio (ex.: valor acima do saldo)
     const r = data as { ok: boolean; error?: string } | null;
     if (!r?.ok) { setDialogError(r?.error ?? "Não foi possível registrar o lançamento."); return; }
 

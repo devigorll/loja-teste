@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime } from "@/lib/dates";
 import { SettingsSection } from "@/components/admin/settings-section";
 import { PinForm } from "@/components/admin/pin-form";
+import { MfaPanel } from "@/components/admin/mfa-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,8 @@ export default async function SecurityPage() {
           <span className={`adm-badge ${isSet ? "bg-good/15 text-good" : "bg-warn/15 text-warn"}`}>{isSet ? "Definido" : "Ainda não definido"}</span>
           {status?.updated_at && <p className="w-full text-xs text-muted">Atualizado em {fmtDateTime(status.updated_at)}</p>}
         </div>
+
+        <MfaPanel />
 
         <div className="adm-card p-5">
           {profile.role === "admin"

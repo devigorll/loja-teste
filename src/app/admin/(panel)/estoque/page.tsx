@@ -87,7 +87,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Controle de estoque" subtitle="Cadastre produtos, ajuste o estoque, troque fotos e controle o que aparece no site."
         actions={<Link href="/admin/estoque/novo" className="adm-btn adm-btn-primary"><Plus size={18} /> Novo produto</Link>} />
 
-      {error && <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">Erro ao carregar os produtos: {error.message}. Se a mensagem citar “is_archived”, rode o SQL 0008 no Supabase.</p>}
+      {error && <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">Não foi possível carregar os produtos. Tente novamente; se persistir, confira se todas as migrações do banco foram aplicadas.</p>}
 
       <section aria-label="Resumo" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Link href={href({ aba: "disponiveis", nivel: "" })} className={`${stat} transition active:scale-[0.98]`}><p className={statLbl}>Disponíveis</p><p className="mt-2 text-3xl font-black text-ink">{counts.disponiveis}</p></Link>

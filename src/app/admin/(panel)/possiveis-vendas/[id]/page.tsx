@@ -7,6 +7,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { loadCatalog, type CatalogVariant } from "@/lib/admin/catalog";
 import { OrderEditor, type EditorLine } from "@/components/admin/order-editor";
 import { variantText } from "@/lib/variant-label";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 
 type Item = { id: string; variant_id: string | null; product_name: string; size: string; color: string; variant_label: string | null; unit_price: number; quantity: number };
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const { id } = await params;
   const supabase = await createClient();
 

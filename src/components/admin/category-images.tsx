@@ -9,6 +9,7 @@ import { imagePath, removeImageByPath, removeImageByUrl, uploadImage, validateIm
 import { DEFAULT_CATEGORY_IMAGE } from "@/lib/defaults";
 import { isValidImageUrl } from "@/lib/hero-image";
 import { ConfirmDialog } from "./confirm-dialog";
+import { friendlyError } from "@/lib/security/errors";
 
 export type AdminCategory = { id: string; name: string; image_url: string | null; is_active: boolean };
 type Pending = { file: File; preview: string };
@@ -62,7 +63,7 @@ export function CategoryImages({ categories, storeId }: { categories: AdminCateg
     try {
       uploaded = await uploadImage(supabase, imagePath(storeId, `categories/${cat.id}`, p.file), p.file);
       const { data, error } = await supabase.from("categories").update({ image_url: uploaded.url }).eq("id", cat.id).select("id");
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(friendlyError(error));
       if (!data || data.length === 0) throw new Error("Não foi possível salvar: a categoria não foi encontrada.");
       await removeImageByUrl(supabase, cat.image_url); // apaga a imagem anterior (melhor esforço)
       discard(cat.id);
@@ -70,7 +71,7 @@ export function CategoryImages({ categories, storeId }: { categories: AdminCateg
       router.refresh();
     } catch (e) {
       if (uploaded) await removeImageByPath(supabase, uploaded.path); // não deixa arquivo órfão se a gravação falhar
-      setError(cat.id, e instanceof Error ? e.message : "Falha ao salvar a imagem.");
+      setError(cat.id, friendlyError(e, "Falha ao salvar a imagem."));
     }
     setBusy(null);
   }
@@ -81,7 +82,7 @@ export function CategoryImages({ categories, storeId }: { categories: AdminCateg
     setBusy(cat.id); setNotice(null); setError(cat.id, null);
     const supabase = createClient();
     const { error } = await supabase.from("categories").update({ image_url: null }).eq("id", cat.id);
-    if (error) { setError(cat.id, error.message); setBusy(null); setResetting(null); return; }
+    if (error) { setError(cat.id, friendlyError(error)); setBusy(null); setResetting(null); return; }
     await removeImageByUrl(supabase, cat.image_url);
     setBusy(null); setResetting(null);
     setNotice(`“${cat.name}” voltou a usar a imagem padrão.`);

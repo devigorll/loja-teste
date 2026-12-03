@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatBRL } from "@/lib/format";
 import { PinDialog } from "./pin-dialog";
 import { OrderLines, summarize, type CatalogVariant, type EditorLine } from "./order-lines";
+import { friendlyError } from "@/lib/security/errors";
 
 type Props = { catalog: CatalogVariant[]; stock: Record<string, number>; pinSet: boolean };
 type Result = { ok: boolean; error?: string; order?: { id: string } };
@@ -44,7 +45,7 @@ export function NewOrderForm({ catalog, stock, pinSet }: Props) {
 
     if (error) { // regra de negócio (ex.: estoque insuficiente): fecha a janela e mostra no formulário
       setDialog(false);
-      setFormError(error.message);
+      setFormError(friendlyError(error));
       return;
     }
     const r = data as Result | null;

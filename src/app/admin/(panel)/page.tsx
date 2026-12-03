@@ -13,6 +13,7 @@ import { PaymentsChart, RevenueChart, SalesOrdersChart } from "@/components/admi
 import { RevenueHistory } from "@/components/admin/revenue-history";
 import { MetricValue } from "@/components/admin/metric-value";
 import { DailySummary, Movements } from "@/components/admin/cash-movements";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,7 @@ function Panel({ title, hint, children, className = "" }: { title: string; hint?
 }
 
 export default async function AdminDashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const sp = await searchParams;
   const { de, ate, prevDe, prevAte } = parseDashboardRange(sp);
   const t = todayISO();
@@ -91,7 +93,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
       {err && (
         <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">
-          Não foi possível carregar os indicadores: {err}. Se a mensagem citar “dashboard_summary”, rode o SQL 0006 no Supabase.
+          Não foi possível carregar os indicadores. Tente novamente; se persistir, confira se todas as migrações do banco foram aplicadas.
         </p>
       )}
 
@@ -155,7 +157,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       <Panel title="Faturamento mensal e anual" hint="Histórico líquido de descontos e estornos: compare meses e anos">
         {history.error ? (
           <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">
-            Não foi possível carregar o histórico: {history.error}. Se a mensagem citar “revenue_history”, rode o SQL 0007 no Supabase.
+            Não foi possível carregar o histórico de faturamento. Tente novamente; se persistir, confira as migrações do banco.
           </p>
         ) : (
           <RevenueHistory rows={history.data} nowYear={Number(t.slice(0, 4))} nowMonth={Number(t.slice(5, 7))} />

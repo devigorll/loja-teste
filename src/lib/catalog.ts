@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { escapeLike } from "@/lib/security/urls";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getCurrentStore } from "@/lib/store-context";
 
@@ -65,7 +66,7 @@ export async function getProducts(f: Filters = {}): Promise<Product[]> {
   if (!current) return [];
   const supabase = createPublicClient();
   let query = supabase.from("products").select(SELECT).eq("store_id", current.id).order("created_at", { ascending: false });
-  if (f.q) query = query.ilike("name", `%${f.q.replace(/[%,]/g, " ")}%`);
+  if (f.q) query = query.ilike("name", `%${escapeLike(f.q.slice(0, 80).replace(/[,()]/g, " "))}%`);
   const [{ data }, badges] = await Promise.all([query, getBadgeMap(supabase, current.id)]);
   let list = ((data ?? []) as unknown as Product[]).map((p) => ({ ...p, badge: badges.get(p.id) ?? null }));
 

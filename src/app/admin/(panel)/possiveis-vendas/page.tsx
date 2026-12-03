@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatBRL } from "@/lib/format";
 import { fmtDateTime } from "@/lib/dates";
 import { PageHeader } from "@/components/admin/page-header";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ type Row = {
 };
 
 export default async function PossibleSalesPage() {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("orders")
@@ -27,7 +29,7 @@ export default async function PossibleSalesPage() {
       <PageHeader title="Possíveis vendas" subtitle="Pedidos que ainda aguardam a sua confirmação: feitos pelo site ou registrados por você."
         actions={<Link href="/admin/possiveis-vendas/novo" className="adm-btn adm-btn-primary"><Plus size={18} /> Novo pedido</Link>} />
 
-      {error && <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">Erro ao carregar os pedidos: {error.message}</p>}
+      {error && <p role="alert" className="rounded-xl bg-bad/15 p-4 text-sm font-medium text-bad">Não foi possível carregar os pedidos. Tente novamente.</p>}
 
       {!error && orders.length === 0 && (
         <p className="adm-card border-dashed p-10 text-center text-muted">Nenhuma possível venda no momento.</p>

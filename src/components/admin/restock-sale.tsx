@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { PackageCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PinDialog } from "./pin-dialog";
+import { friendlyError } from "@/lib/security/errors";
 
 /** Venda totalmente estornada: devolve cada item à sua variação no estoque (uma única vez). */
 export function RestockSale({ saleId, code, done }: { saleId: string; code: string; done: boolean }) {
@@ -18,7 +19,7 @@ export function RestockSale({ saleId, code, done }: { saleId: string; code: stri
     setBusy(true); setError(null);
     const { data, error: err } = await createClient().rpc("restock_sale", { p_sale_id: saleId, p_pin: pin });
     setBusy(false);
-    if (err) { setDialog(false); setMessage(err.message); return; }
+    if (err) { setDialog(false); setMessage(friendlyError(err)); return; }
     const r = data as { ok: boolean; error?: string; variants?: number } | null;
     if (!r?.ok) { setError(r?.error ?? "Não foi possível devolver ao estoque."); return; }
     setDialog(false);

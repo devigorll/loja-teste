@@ -47,8 +47,11 @@ begin
     if n <> 0 then fails := fails || format(E'\n - [usuário %s] enxerga o cadastro da outra loja', d); end if;
 
     -- 2) escrita: não altera linhas da outra loja
-    update public.products set name = name where store_id = other;
-    get diagnostics n = row_count;
+    begin
+      update public.products set name = name where store_id = other;
+      get diagnostics n = row_count;
+    exception when insufficient_privilege then n := 0;   -- após a 0015 a gravação direta é negada de ponta a ponta (melhor que 0 linhas)
+    end;
     if n <> 0 then fails := fails || format(E'\n - [usuário %s] conseguiu alterar produtos da outra loja', d); end if;
 
     -- 3) trocar a loja de um registro próprio para a outra loja

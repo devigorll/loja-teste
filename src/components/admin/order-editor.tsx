@@ -9,6 +9,7 @@ import { OrderLines, summarize, type CatalogVariant, type EditorLine } from "./o
 import { DiscountFields } from "./discount-fields";
 import { computeDiscount, type DiscountState } from "@/lib/discount";
 import { parseMoney } from "@/lib/admin/products";
+import { friendlyError } from "@/lib/security/errors";
 
 export type { CatalogVariant, EditorLine };
 
@@ -23,7 +24,7 @@ type RpcResult = { ok: boolean; error?: string };
 
 async function call(fn: string, args: Record<string, unknown>): Promise<RpcResult> {
   const { data, error } = await createClient().rpc(fn, args);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: friendlyError(error) };
   return (data as RpcResult) ?? { ok: false, error: "Resposta inválida." };
 }
 

@@ -8,6 +8,7 @@ import { ADJUST_KIND_LABEL, SALE_STATUS, adjustBadge } from "@/lib/admin/sales";
 import { SaleAdjustmentPanel } from "@/components/admin/sale-adjustment-panel";
 import { RestockSale } from "@/components/admin/restock-sale";
 import { variantText } from "@/lib/variant-label";
+import { requireStaff } from "@/lib/auth/require-staff";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ const dt = "text-xs font-semibold uppercase tracking-wide text-muted";
 const dd = "mt-0.5 font-semibold text-ink";
 
 export default async function SaleDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff(); // o layout não é reexecutado em navegações internas: cada página confere
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 

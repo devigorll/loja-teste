@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function AccessDeniedPage() {
   const status = await getStaffStatus();
   if (status.state === "anonymous") redirect("/admin/login");
+  if (status.state === "mfa-required") redirect("/admin/login/verificacao");
   if (status.state === "ok") redirect("/admin");
 
   const reasons = {
@@ -22,9 +23,6 @@ export default async function AccessDeniedPage() {
         <h1 className="text-2xl font-black tracking-tight text-ink">Acesso negado</h1>
         <p className="text-muted">{reasons[status.state]}</p>
         <p className="text-sm text-muted">Conta: <strong className="text-ink">{status.user.email}</strong></p>
-        {status.state === "error" && (
-          <pre className="overflow-x-auto rounded-xl bg-surface-2 p-3 text-xs text-ink">{status.message}</pre>
-        )}
         <SignOutButton className="w-full" />
       </div>
     </main>

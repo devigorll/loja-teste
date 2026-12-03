@@ -22,7 +22,10 @@ export async function GET(req: NextRequest) {
   const f = parseSalesFilters(Object.fromEntries(req.nextUrl.searchParams));
   const supabase = await createClient();
   const { data, error } = await listSales(supabase, f, 5000, 0);
-  if (error || !data) return new NextResponse(`Erro ao exportar: ${error ?? "sem dados"}`, { status: 500 });
+  if (error || !data) {
+    console.error("[exportar] falha ao listar vendas:", error);
+    return new NextResponse("Não foi possível exportar. Tente novamente.", { status: 500 });
+  }
 
   const header = ["Pedido", "Data", "Cliente", "Produtos", "Unidades", "Pagamento", "Valor original (R$)", "Desconto na venda (R$)", "Valor cobrado (R$)", "Estornos (R$)", "Descontos retroativos (R$)", "Valor líquido (R$)", "Status", "Estorno"];
   const lines = data.rows.map((s) =>
