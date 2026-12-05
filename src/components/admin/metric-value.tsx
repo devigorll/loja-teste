@@ -5,10 +5,10 @@ import type { CSSProperties } from "react";
  * quando o cartão é estreito, para o número nunca passar do limite (container queries; veja globals.css).
  * Defina o tamanho máximo com [--fit-max:1.5rem] na className.
  */
-export function MetricValue({ text, className = "" }: { text: string; className?: string }) {
+export function MetricValue({ text, className = "", as: Tag = "p" }: { text: string; className?: string; as?: "p" | "dd" | "span" }) {
   return (
-    <p className={`adm-fit font-black tracking-tight ${className}`} style={{ "--chars": text.length } as CSSProperties}>
+    <Tag className={`adm-fit font-black tracking-tight ${className}`} style={{ "--chars": text.length } as CSSProperties}>
       {text}
-    </p>
+    </Tag>
   );
 }

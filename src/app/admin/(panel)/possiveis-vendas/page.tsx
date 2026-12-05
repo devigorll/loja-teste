@@ -49,11 +49,11 @@ export default async function PossibleSalesPage() {
                   <span className="adm-badge bg-warn/15 text-warn">Possível venda</span>
                 </div>
                 <div className="mt-4 flex items-end justify-between gap-3">
-                  <div className="text-xs text-muted">
+                  <div className="min-w-0 text-xs text-muted">
                     <p>{units} {units === 1 ? "item" : "itens"}{o.source === "admin" ? " · criado no painel" : ""}{o.was_edited ? " · editado" : ""}</p>
                     <p>{fmtDateTime(o.created_at)}</p>
                   </div>
-                  <p className="text-xl font-black text-ink">{formatBRL(o.total)}</p>
+                  <p className="shrink-0 text-xl font-black text-ink">{formatBRL(o.total)}</p>
                 </div>
               </Link>
             </li>

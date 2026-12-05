@@ -17,3 +17,6 @@ NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY (opcional: STORE_SLUG)
 
 ## Segurança
 Auditoria, correções, testes e manuais: [`docs/seguranca/00-LEIA-PRIMEIRO.md`](docs/seguranca/00-LEIA-PRIMEIRO.md). Verificação local: `npm run security:check` e `npm test`.
+
+## Arquitetura (proposta)
+Expansão para múltiplos segmentos (assistência técnica): [`docs/arquitetura/ANALISE-MULTISEGMENTO.md`](docs/arquitetura/ANALISE-MULTISEGMENTO.md). **Apenas análise: nenhuma migração foi criada.**

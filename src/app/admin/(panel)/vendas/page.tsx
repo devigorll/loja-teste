@@ -45,7 +45,7 @@ export default async function SalesHistoryPage({ searchParams }: { searchParams:
 
       <PeriodPresets basePath="/admin/vendas" extra={extraOf(f)} current={f} />
 
-      <form method="get" className="adm-card grid grid-cols-2 gap-3 p-4 lg:grid-cols-7">
+      <form method="get" className="adm-card grid grid-cols-2 gap-3 p-4 lg:grid-cols-4 xl:grid-cols-7">
         <label className={lbl}>De<input type="date" name="de" defaultValue={f.de} className="adm-input mt-1" /></label>
         <label className={lbl}>Até<input type="date" name="ate" defaultValue={f.ate} className="adm-input mt-1" /></label>
         <label className={`${lbl} col-span-2 lg:col-span-1`}>Pagamento

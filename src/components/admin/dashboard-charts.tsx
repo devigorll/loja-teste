@@ -61,7 +61,8 @@ export function PaymentsChart({ data }: { data: Pay[] }) {
   const sum = data.reduce((s, p) => s + Number(p.total), 0);
   if (data.length === 0 || sum === 0) return <p className="py-10 text-center text-sm text-muted">Sem vendas no período.</p>;
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
+    <div className="@container">
+    <div className="flex flex-col items-center gap-4 @lg:flex-row">
       <div className="h-48 w-48 shrink-0" role="img" aria-label="Distribuição das vendas por forma de pagamento">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -82,6 +83,7 @@ export function PaymentsChart({ data }: { data: Pay[] }) {
           </li>
         ))}
       </ul>
+    </div>
     </div>
   );
 }

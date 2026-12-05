@@ -56,7 +56,7 @@ function Kpi({ label, value, sub, icon: Icon, tone = "accent", href, delta }: {
 
 function Panel({ title, hint, children, className = "" }: { title: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`adm-card p-4 sm:p-5 ${className}`}>
+    <section className={`adm-card adm-fit-box p-4 sm:p-5 ${className}`}>
       <div className="mb-4">
         <h2 className="text-base font-bold text-ink">{title}</h2>
         {hint && <p className="text-xs text-muted">{hint}</p>}
@@ -145,7 +145,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2.5"><dt className="font-bold text-ink">Entradas (valor cobrado)</dt><dd className="font-bold text-ink">{formatBRL(c?.income ?? 0)}</dd></div>
           <div className="flex items-baseline justify-between gap-3"><dt className="text-muted">Estornos</dt><dd className="font-semibold text-ink">− {formatBRL(c?.refunds ?? 0)}</dd></div>
           <div className="flex items-baseline justify-between gap-3"><dt className="text-muted">Descontos retroativos</dt><dd className="font-semibold text-ink">− {formatBRL(c?.retro_discounts ?? 0)}</dd></div>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3"><dt className="text-base font-black text-ink">Faturamento líquido</dt><dd className="ml-auto text-2xl font-black tracking-tight text-ink">{formatBRL(c?.revenue ?? 0)}</dd></div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3"><dt className="text-base font-black text-ink">Faturamento líquido</dt><MetricValue as="dd" text={formatBRL(c?.revenue ?? 0)} className="ml-auto text-ink [--fit-max:1.5rem]" /></div>
         </dl>
       </Panel>
 
